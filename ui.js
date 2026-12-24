@@ -1,0 +1,112 @@
+'use strict';
+const by = id => document.getElementById(id);
+const text = {
+  en: {
+    tag:'Offline · File names only', headline:'Which photos might get the wrong date?',
+    lead:'Before importing your Google Photos Takeout, check which photos and videos have competing metadata files or no clear match.',
+    pick:'Choose extracted folder', demo:'Try a sample', privacy:'No file contents read. No uploads. No changes to your photos.',
+    example:'Two albums, one file name', exampleHint:'Example of a risky match',
+    reason:'Removing “-edited” from the entire path can point to another album. We show that risk separately.',
+    help:'What do the results mean?', steps:'Extract all archive parts first. Select the common folder. Your browser may call this an upload, but this local page sends nothing. Choose a category and expand a file to inspect its possible JSON metadata files. Keep your originals until you verify dates and locations independently.',
+    limits:'A single candidate can still be wrong. A missing candidate may be a shortened name or a file outside your selection. This tool cannot verify metadata, detect every naming scheme, or tell whether a backup is complete.',
+    save:'Save counts only', reset:'Start over', all:'All files', query:'Filter by file or folder', prev:'Previous',next:'Next',
+    warning:'Album risk overlaps other categories. Only selected folders are visible. Verify dates and locations before writing metadata.',
+    local:'Local inspection · No network connection needed', total:'media files', sample:'Sample', empty:'No supported media found. Select an extracted folder, not a ZIP.',
+    ambiguous:'Competing matches', album:'Album risk', missing:'No candidate', hint:'Weak clue', single:'One candidate',
+    shared:'A candidate is shared with another file.', nearby:'Other folder · excluded', no:'No local candidate', here:'Same folder',
+    short:'Shortened suffix', stem:'Extension omitted', edited:'Edited variant', numbered:'Number moved', direct:'Full name', supplemental:'Supplemental',
+    none:'No results for this filter.', unsupported:'This browser cannot select directories. Use a recent desktop browser or the CLI.'
+  },
+  ko: {
+    tag:'오프라인 · 파일명만 확인',headline:'사진에 다른 날짜가 붙을까 걱정되나요?',
+    lead:'Google 포토에서 내보낸 사진과 동영상에 연결될 JSON 파일이 여러 개이거나 찾기 어려운 경우를 먼저 확인하세요.',
+    pick:'압축 푼 폴더 선택',demo:'예시로 체험하기',privacy:'파일 내용을 읽지 않아요. 전송하거나 원본을 변경하지 않아요.',
+    example:'다른 앨범에 같은 사진 이름이 있을 때',exampleHint:'잘못 연결될 수 있는 예시',
+    reason:'전체 경로에서 “-edited”를 지우면 다른 앨범을 가리킬 수 있어요. 이 위험을 따로 표시합니다.',
+    help:'어떻게 확인하나요?', steps:'먼저 나눠 받은 압축 파일을 모두 풀고 상위 폴더를 선택하세요. 브라우저에 업로드라는 표현이 나와도 이 페이지는 아무것도 전송하지 않습니다. 분류를 선택한 뒤 파일 이름을 누르면 같은 폴더에서 찾은 JSON 후보를 볼 수 있어요. 날짜와 위치를 직접 확인할 때까지 원본을 보관하세요.',
+    limits:'후보가 하나여도 잘못 연결될 수 있어요. 이름이 잘렸거나 선택 범위 밖에 있으면 후보가 없다고 표시될 수 있습니다. 실제 촬영 정보, 모든 이름 규칙, 백업의 완전성은 확인할 수 없습니다.',
+    save:'건수만 저장',reset:'다시 시작',all:'전체 보기',query:'파일명 또는 폴더명 검색',prev:'이전',next:'다음',
+    warning:'다른 앨범 주의는 다른 분류와 겹칠 수 있어요. 선택한 폴더 안에서만 비교합니다. 적용 전 촬영 정보는 직접 확인하세요.',
+    local:'내 기기에서만 검사 · 인터넷 연결 불필요',total:'개 미디어',sample:'예시',empty:'지원하는 사진이나 동영상이 없어요. ZIP의 압축을 풀고 폴더를 선택하세요.',
+    ambiguous:'후보 충돌',album:'다른 앨범 주의',missing:'후보 없음',hint:'추정 후보',single:'후보 한 개',
+    shared:'다른 파일도 같은 JSON을 후보로 사용합니다.',nearby:'다른 폴더 · 후보 제외',no:'같은 폴더에 후보가 없어요.',here:'같은 폴더',
+    short:'잘린 접미사',stem:'확장자 생략',edited:'편집본 추정',numbered:'번호 위치 변경',direct:'전체 이름',supplemental:'추가 정보',
+    none:'해당하는 결과가 없어요.',unsupported:'폴더를 선택할 수 없는 브라우저입니다. 데스크톱 브라우저나 CLI를 사용하세요.'
+  }
+};
+let lang=navigator.language.startsWith('ko')?'ko':'en', result, sample=false, filter='', offset=0;
+const words=()=>text[lang];
+const size=24;
+const example=['Trip-edited/IMG.jpg','Trip-edited/IMG.jpg.json','Trip/IMG.jpg.json','Day/Sea.jpg','Day/Sea.jpg.json',
+  'Day/Sea(1).jpg','Day/Sea.jpg.supplemental-metadata(1).json','Day/Sea(1).jpg.json','Day/Film.mov','Day/Film.mov.supple.json','Day/Cloud.webp'];
+function node(tag,value,style){
+  const n=document.createElement(tag); n.textContent=value;
+  if(style)n.className=style;
+  return n;
+}
+function translate(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i]').forEach(n=>n.textContent=words()[n.dataset.i]);
+  by('language').textContent=lang==='ko'?'English':'한국어';
+  by('query').placeholder=words().query;
+  by('query').setAttribute('aria-label',words().query);
+  if(!('webkitdirectory' in by('folder'))){by('pick').disabled=true;by('pick').textContent=words().unsupported;}
+  if(result) render();
+}
+function rank(row){return row.nearby.length?0:1+PairAudit.kinds.indexOf(row.kind);}
+function load(paths,demo){
+  sample=demo;result=PairAudit.audit(paths);
+  result.rows.sort((a,b)=>rank(a)-rank(b));
+  filter='';offset=0;by('query').value='';
+  by('start').hidden=true;by('report').hidden=false;render();
+}
+function render(){
+  const t=words();
+  by('title').textContent=(sample?t.sample+' · ':'')+result.total+' '+t.total;
+  by('stats').replaceChildren(...PairAudit.kinds.map(k=>{
+    const b=node('button','',k);b.append(node('b',result.counts[k]),t[k]);
+    b.setAttribute('aria-pressed',filter===k?'true':'false');
+    b.onclick=()=>{filter=filter===k?'':k;offset=0;render();};return b;
+  }));
+  list();
+}
+function list(){
+  const t=words(), q=by('query').value.toLowerCase();
+  const rows=result.rows.filter(row=>(!filter||row.kind===filter||(filter==='album'&&row.nearby.length))&&(!q||row.path.toLowerCase().includes(q)));
+  by('list').replaceChildren();
+  by('status').textContent=!result.total?t.empty:!rows.length?t.none:
+    (offset+1)+'–'+Math.min(offset+size,rows.length)+' / '+rows.length;
+  for(const row of rows.slice(offset,offset+size)){
+    const details=node('details',''), summary=node('summary','');
+    if(row.nearby.length)summary.append(node('span',t.album,'album'));
+    summary.append(node('span',t[row.kind],row.kind),node('bdi',row.path));details.append(summary);
+    if(row.shared)details.append(node('p',t.shared));
+    details.append(node('p',row.candidates.length?t.here:t.no));
+    for(const c of row.candidates)details.append(node('code',t[c.rule]+' · '+c.path));
+    if(row.nearby.length)details.append(node('p',t.nearby));
+    for(const n of row.nearby)details.append(node('code',n));
+    by('list').append(details);
+  }
+  by('pager').hidden=rows.length<=size;by('prev').disabled=offset===0;by('next').disabled=offset+size>=rows.length;
+}
+by('language').onclick=()=>{lang=lang==='ko'?'en':'ko';translate();};
+by('pick').onclick=()=>by('folder').click();
+by('demo').onclick=()=>load(example,true);
+by('folder').onchange=e=>{
+  const paths=Array.from(e.target.files,f=>f.webkitRelativePath).filter(Boolean);
+  e.target.value='';
+  if(paths.length)load(paths,false);
+};
+by('query').oninput=()=>{offset=0;list();};
+by('all').onclick=()=>{filter='';offset=0;by('query').value='';render();};
+for(const id of ['next','prev'])by(id).onclick=()=>{offset+=id==='next'?size:-size;list();by('tools').scrollIntoView();};
+by('reset').onclick=()=>{
+  result=null;by('list').replaceChildren();by('query').value='';
+  by('report').hidden=true;by('start').hidden=false;by('pick').focus();
+};
+by('save').onclick=()=>{
+  const a=document.createElement('a');a.download='takeout-counts.json';
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(PairAudit.summary(result),null,2)+'\n'],{type:'application/json'}));
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+translate();

@@ -1,0 +1,106 @@
+// Works in a local file:// page and in Node. Only relative path strings enter here.
+(function expose() {
+  'use strict';
+  const ext = /\.(?:avif|bmp|dng|gif|heic|heif|jpe?g|m4v|mkv|mov|mp4|avi|png|tiff?|webm|webp|3gp)$/i;
+  const extra = '.supplemental-metadata';
+  const version = '0.1.0';
+  const kinds = ['ambiguous', 'album', 'missing', 'hint', 'single'];
+  const split = path => {
+    const n = path.lastIndexOf('/') + 1;
+    return [path.slice(0, n), path.slice(n)];
+  };
+  function add(index, key, value) {
+    if (!index.has(key)) index.set(key, []);
+    index.get(key).push(value);
+  }
+  // Reverse-index the *sidecar* spelling, including numbers after a shortened suffix.
+  function indexSidecar(path, index) {
+    const [folder, file] = split(path);
+    const raw = file.slice(0, -5);
+    const m = /\([0-9]+\)$/.exec(raw);
+    const body = m ? raw.slice(0, -m[0].length) : raw;
+    let base = body, rule = 'direct';
+    const dot = body.lastIndexOf('.');
+    if (dot > 0 && extra.startsWith(body.slice(dot)) && ext.test(body.slice(0, dot))) {
+      base = body.slice(0, dot);
+      rule = body.slice(dot) === extra ? 'supplemental' : 'short';
+    }
+    if (!ext.test(base)) return;
+    if (!m) {
+      add(index, folder + base, { path, rule });
+      return;
+    }
+    const pos = base.lastIndexOf('.');
+    for (const space of ['', ' ']) {
+      const name = base.slice(0, pos) + space + m[0] + base.slice(pos);
+      add(index, folder + name, { path, rule: rule === 'short' ? 'short' : 'numbered' });
+    }
+  }
+
+  function audit(paths) {
+    const files = new Set(paths);
+    const json = new Set(), media = [], index = new Map(), claims = new Map();
+    for (const path of files) {
+      if (/\.json$/i.test(path)) {
+        json.add(path);
+        indexSidecar(path, index);
+      } else if (ext.test(path)) media.push(path);
+    }
+    const rows = media.sort().map(path => {
+      const [folder, name] = split(path);
+      const stem = name.slice(0, name.lastIndexOf('.'));
+      const suffix = name.slice(stem.length);
+      const local = [...(index.get(path) || [])];
+      if (json.has(folder + stem + '.json')) {
+        local.push({path: folder + stem + '.json', rule: 'stem'});
+      }
+      if (/-edited(?:\s?\(\d+\))?$/i.test(stem)) {
+        const original = folder + stem.replace(/-edited(?=(?:\s?\(\d+\))?$)/i, '') + suffix;
+        for (const hit of index.get(original) || []) local.push({path: hit.path, rule: 'edited'});
+      }
+      const candidates = [...new Map(local.map(x => [x.path, x])).values()];
+      candidates.sort((a,b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+      for (const hit of candidates) add(claims, hit.path, path);
+
+      // Surface the album-name hazard separately. A different folder never supplies a match.
+      const nearby = new Set();
+      function removeLast(value, part) {
+        const i = value.lastIndexOf(part);
+        return i < 0 ? value : value.slice(0,i) + value.slice(i + part.length);
+      }
+      // Simulate path substitutions seen in earlier importers, without opening a path.
+      const normalized = removeLast(path, '-edited');
+      const beforeExtension = normalized.slice(0, -suffix.length);
+      const normalizedStem = split(beforeExtension)[1];
+      const allowance = Math.max(1, 51 - (normalizedStem + suffix + '.json').length);
+      const full = normalized + '.json';
+      const supplemental = normalized + extra.slice(0, allowance) + '.json';
+      const bare = folder + normalizedStem + '.json';
+      for (const candidate of [full, supplemental, bare]) {
+        for (const other of [candidate, removeLast(candidate,'-')]) {
+          if (split(other)[0] !== folder && json.has(other)) nearby.add(other);
+        }
+      }
+      return {path, candidates, nearby: [...nearby].sort()};
+    });
+    const counts = Object.fromEntries(kinds.map(k => [k,0]));
+    for (const row of rows) {
+      const hits = row.candidates;
+      row.shared = hits.some(h => claims.get(h.path).length > 1);
+      if (row.shared || hits.length > 1) row.kind = 'ambiguous';
+      else if (!hits.length) row.kind = 'missing';
+      else if (['stem','short','edited'].includes(hits[0].rule)) row.kind = 'hint';
+      else row.kind = 'single';
+      counts[row.kind]++;
+      if (row.nearby.length) counts.album++;
+    }
+    return {version, total: media.length, counts, rows};
+  }
+
+  function summary({version, total, counts}) {
+    return {version, total, counts: Object.fromEntries(kinds.map(k => [k, counts[k]]))};
+  }
+  const api = {audit, summary, kinds, version};
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else window.PairAudit = api;
+})();

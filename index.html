@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Takeout Pair Audit</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;color:#142f38;background:#f7f7f2;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;word-break:keep-all}
+main{width:min(1050px,92%);margin:auto}
+header,footer,.line,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,footer{padding:19px 0;border-bottom:1px solid #cbd6d6}
+header strong{font-size:20px;letter-spacing:-.6px}
+button,select,input{font:inherit;color:inherit;border:1px solid #c4cdcb;background:white;border-radius:10px;padding:10px 16px;cursor:pointer}
+button{font-weight:600}button:hover{border-color:#096356}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #f79b59}
+#language{padding:5px 12px;font-size:14px}#start{margin:7vh auto 6vh;text-align:center}
+h1{font-size:clamp(34px,4.6vw,54px);line-height:1.18;letter-spacing:-.05em;margin:20px auto;max-width:800px}
+p{color:#425e64;max-width:680px;margin:16px auto}#start>p{font-size:18px}
+.actions{justify-content:center;margin:25px auto 13px}button.primary{background:#106453;border-color:#106453;color:#fff}
+small,footer{font-size:14px;color:#465d62}
+.tag{display:inline-block;border-radius:30px;background:#dff0df;padding:6px 14px;color:#166353;font-weight:600;font-size:14px}
+.example{margin:36px auto 0;max-width:750px;padding:28px 26px;border-radius:22px;background:#153742;color:white;text-align:left}
+.example .line{gap:6px}.example small{color:#d0e8df}.example b{color:#ffc897}.pair{display:grid;grid-template-columns:1fr auto 1.3fr;gap:13px;align-items:center;margin:16px auto 12px}
+code{font:14px/1.65 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.pair code{padding:11px 14px;border:1px solid #45626b;border-radius:8px;background:#254852}
+#report{margin:24px auto}#title{font-size:22px;margin:0}
+#stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:19px auto}
+#stats button{padding:15px;text-align:left;font-size:14px}#stats b{font-size:25px;display:block}
+#stats button[aria-pressed=true]{border-color:#126252;box-shadow:inset 0 0 0 1px #126252}
+.ambiguous,.album{background:#ffe3d3;color:#943c15}.missing,.hint{background:#fff1cd;color:#735313}.single{background:#def0e4;color:#215748}
+#tools{display:flex;gap:10px;flex-wrap:wrap}input[type=search]{width:min(100%,360px);cursor:text}
+#status{margin:14px 0;font-size:14px}details{border:1px solid #d6deda;border-radius:12px;background:white;margin:10px auto;padding:14px 16px;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:600}summary span{display:inline-block;padding:3px 9px;margin-right:10px;font-size:13px;border-radius:7px}
+details p{margin:10px 0;font-size:15px}details code{display:block}#pager{margin:18px 0}#warning{color:#8a4318;max-width:none;background:#fff0d8;border-radius:12px;padding:13px 16px}footer{border-bottom:0;border-top:1px solid #cbd6d6;margin:30px auto}
+@media(max-width:680px){.pair{grid-template-columns:1fr;gap:4px}.pair i{display:none}.example{padding:21px}#start{margin-top:40px}#stats{grid-template-columns:1fr 1fr}#stats button{padding:9px 12px}#stats b{display:inline;font-size:17px;margin-right:8px}header strong{font-size:17px}#start>p{font-size:16px}body{overflow-wrap:anywhere}}
+</style>
+</head>
+<body><main>
+<header><strong>Takeout Pair Audit</strong><button id="language">한국어</button></header>
+<noscript>Enable JavaScript to inspect file names. 자바스크립트를 켜세요.</noscript>
+<section id="start">
+<div class="tag" data-i="tag"></div>
+<h1 data-i="headline"></h1>
+<p data-i="lead"></p>
+<div class="actions"><button class="primary" id="pick" data-i="pick"></button><button id="demo" data-i="demo"></button></div>
+<input id="folder" type="file" webkitdirectory multiple hidden>
+<small data-i="privacy"></small>
+<div class="example"><div class="line"><strong data-i="example"></strong><small data-i="exampleHint"></small></div>
+<div class="pair"><code>Trip<b>-edited</b>/IMG.jpg</code><i>→</i><code>Trip/IMG.jpg.json</code></div>
+<small data-i="reason"></small></div>
+</section>
+<section id="report" hidden>
+<div class="line"><h2 id="title"></h2><div><button id="save" data-i="save"></button> <button id="reset" data-i="reset"></button></div></div>
+<div id="stats"></div>
+<p id="warning" data-i="warning"></p>
+<div id="tools"><button id="all" data-i="all"></button><input id="query" type="search" autocomplete="off"></div>
+<div id="status" aria-live="polite"></div><div id="list"></div>
+<div class="line" id="pager"><button id="prev" data-i="prev"></button><button id="next" data-i="next"></button></div>
+</section>
+<details><summary data-i="help"></summary><p data-i="steps"></p><p data-i="limits"></p></details>
+<footer><span data-i="local"></span><span>v0.1.0 · MIT · goddaehee</span></footer>
+</main><script src="audit.js"></script><script src="ui.js"></script></body></html>

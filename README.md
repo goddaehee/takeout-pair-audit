@@ -1,0 +1,52 @@
+# Takeout Pair Audit
+
+[한국어 사용법](README.ko.md) · [Download ZIP](https://github.com/goddaehee/takeout-pair-audit/archive/refs/heads/main.zip) · [Report a naming pattern](https://github.com/goddaehee/takeout-pair-audit/issues/new)
+
+Check a Google Photos Takeout folder for files that might pick up someone else's date or location during an import. The audit uses **file names and relative paths only**. It runs locally with no dependencies, network requests or writes to your originals.
+
+For example, a tool that removes `-edited` from a whole path might use `Trip/IMG.jpg.json` for `Trip-edited/IMG.jpg`. This tool shows the other folder as a risk and excludes it from the candidates.
+
+## Try it in a minute
+
+1. Download and extract this project's ZIP. Keep the files together. Open **index.html** in a recent desktop browser and choose **Try a sample**. No installation or account is needed.
+2. Extract all parts of your Takeout archive. Choose their common parent folder. The browser may label the folder picker “Upload”. This local page makes no network requests. It works offline.
+3. Pick a category and expand a file to see the possible JSON files. Use **Save counts only** for a summary without names or paths. Even counts can reveal the size of your library.
+4. Review uncertain pairs in your import tool. Keep your original archive until you have independently checked the results.
+
+[Example screen with synthetic names (Korean)](docs/sample.png)
+
+| Result | Meaning |
+| --- | --- |
+| Competing matches | More than one candidate for a file, or multiple files claim one JSON. No winner is chosen. |
+| Album risk | An album name substitution could lead to another folder. This independent warning can overlap any other category. |
+| No candidate | No supported name pattern matched in the same folder. |
+| Weak clue | A stem-only name, edited variant or shortened supplemental suffix suggests a possible match. |
+| One candidate | A single full or numbered name matched. Verify that it actually belongs to the photo. |
+
+The four main categories sum to the number of supported media files. Album risk is counted separately.
+
+## Scope
+
+Names are compared case-sensitively. The scanner recognizes common media extensions regardless of case, including JPG, JPEG, HEIC, HEIF, PNG, WebP, GIF, AVIF, DNG, MOV and MP4. See [audit.js](audit.js) for the full list. ZIP archives must be extracted first. The app cannot see sibling folders outside the selected tree.
+
+The app never opens photo or JSON contents. It cannot verify a timestamp, GPS value, file integrity, or backup completeness. Different Unicode spellings, truncated media names, localized edit suffixes, unsupported formats, or a missing archive part can produce misleading results. An album collision is a potential risk for some matching strategies, not proof that any importer will make that mistake. A stem-only JSON may contain album data. There is no automatic repair.
+
+## Command line
+
+Node.js 22 or later. Run from the extracted project folder.
+
+```sh
+node cli.cjs "/path/to/Takeout"
+node cli.cjs --paths "/path/to/Takeout"
+node --test tests/*.test.cjs
+```
+
+The default report contains the tool version and totals only. **Keep `--paths` output private**. It includes relative file names. The CLI skips symbolic link entries and rejects a symlink as the final component of the root path. Parent components may resolve through links. A nonzero exit status indicates an input or traversal error. Findings alone do not change the exit status.
+
+## How to help
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md). A small set of invented names with the same punctuation and lengths is ideal. Please keep personal exports, paths, photos, locations and original JSON files out of public issues.
+
+Naming examples were informed by [immich-go's tests](https://github.com/simulot/immich-go/blob/bc54ad2485b3e9c9b7c751445a28083950ffec60/adapters/googlePhotos/matcher_test.go), [TakeoutHelper #353](https://github.com/TheLastGimbus/GooglePhotosTakeoutHelper/issues/353) and [the album matching case](https://github.com/DanielBatesUK/google-photos-takeout-metadata-fixer/pull/3). The matching rules are heuristics. This is an independent project with no Google affiliation.
+
+[MIT license](LICENSE). Developed with assistance from OpenAI Codex.
