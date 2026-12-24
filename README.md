@@ -20,7 +20,7 @@ For example, a tool that removes `-edited` from a whole path might use `Trip/IMG
 | Competing matches | More than one candidate for a file, or multiple files claim one JSON. No winner is chosen. |
 | Album risk | An album name substitution could lead to another folder. This independent warning can overlap any other category. |
 | No candidate | No supported name pattern matched in the same folder. |
-| Weak clue | A stem-only name, edited variant or shortened supplemental suffix suggests a possible match. |
+| Weak clue | A stem-only name, edited variant, clipped name or shortened supplemental suffix suggests a possible match. |
 | One candidate | A single full or numbered name matched. Verify that it actually belongs to the photo. |
 
 The four main categories sum to the number of supported media files. Album risk is counted separately.
@@ -29,7 +29,9 @@ The four main categories sum to the number of supported media files. Album risk 
 
 Names are compared case-sensitively. The scanner recognizes common media extensions regardless of case, including JPG, JPEG, HEIC, HEIF, PNG, WebP, GIF, AVIF, DNG, MOV and MP4. See [audit.js](audit.js) for the full list. ZIP archives must be extracted first. The app cannot see sibling folders outside the selected tree.
 
-The app never opens photo or JSON contents. It cannot verify a timestamp, GPS value, file integrity, or backup completeness. Different Unicode spellings, truncated media names, localized edit suffixes, unsupported formats, or a missing archive part can produce misleading results. An album collision is a potential risk for some matching strategies, not proof that any importer will make that mistake. A stem-only JSON may contain album data. There is no automatic repair.
+Complete edit markers such as [`-modifié`](https://github.com/TheLastGimbus/GooglePhotosTakeoutHelper/issues/243), [`-bearbeitet` and `-ha editado`](https://github.com/simulot/immich-go/issues/162), `-edited`, `-edytowany`, `-editado`, `-bewerkt` and `-編集済み` can point to the original's JSON. Partial markers like `-edi` are ignored. A name cut at 46 UTF-16 units before a moved copy number and `.json` can also be a clue if only the extension or at most one character of the stem was lost. These are review hints. A shared JSON always triggers a conflict. The scanner does not pair Live Photo videos with still images.
+
+The app never opens photo or JSON contents. It cannot verify a timestamp, GPS value, file integrity, or backup completeness. Different Unicode spellings, truncated media names, other localized edit suffixes, unsupported formats, or a missing archive part can produce misleading results. An album collision is a potential risk for some matching strategies, not proof that any importer will make that mistake. A stem-only JSON may contain album data. There is no automatic repair.
 
 ## Command line
 

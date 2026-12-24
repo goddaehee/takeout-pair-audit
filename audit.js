@@ -3,7 +3,10 @@
   'use strict';
   const ext = /\.(?:avif|bmp|dng|gif|heic|heif|jpe?g|m4v|mkv|mov|mp4|avi|png|tiff?|webm|webp|3gp)$/i;
   const extra = '.supplemental-metadata';
-  const version = '0.1.0';
+  const version = '0.2.0';
+  // Recognize whole edit markers only. Do not normalize the rest of the name.
+  const editMarker = /-(?:edited|modifié|modifie\u0301|bearbeitet|edytowany|editado|ha editado|bewerkt|編集済み)(?=(?: ?\(\d+\))?$)/iu;
+  const clipAt = 46; // UTF-16 code units before any moved copy number and .json;
   const kinds = ['ambiguous', 'album', 'missing', 'hint', 'single'];
   const split = path => {
     const n = path.lastIndexOf('/') + 1;
@@ -51,12 +54,28 @@
       const stem = name.slice(0, name.lastIndexOf('.'));
       const suffix = name.slice(stem.length);
       const local = [...(index.get(path) || [])];
-      if (json.has(folder + stem + '.json')) {
-        local.push({path: folder + stem + '.json', rule: 'stem'});
+      for (const ending of ['.json', extra + '.json']) {
+        const bare = folder + stem + ending;
+        if (stem && json.has(bare)) local.push({path: bare, rule: 'stem'});
       }
-      if (/-edited(?:\s?\(\d+\))?$/i.test(stem)) {
-        const original = folder + stem.replace(/-edited(?=(?:\s?\(\d+\))?$)/i, '') + suffix;
-        for (const hit of index.get(original) || []) local.push({path: hit.path, rule: 'edited'});
+      const originalStem = stem.replace(editMarker, '');
+      if (originalStem && originalStem !== stem) {
+        const original = folder + originalStem;
+        for (const hit of index.get(original + suffix) || []) local.push({path: hit.path, rule: 'edited'});
+        const supplemental = original + extra + '.json';
+        if (json.has(supplemental)) local.push({path: supplemental, rule: 'edited'});
+      }
+      // Only a clipped extension or at most one missing base character.
+      // Keep the copy number intact. Never cut through a surrogate pair.
+      const number = stem.match(/\(\d+\)$/)?.[0] || '';
+      const base = stem.slice(0, stem.length - number.length);
+      const fullName = base + suffix;
+      if (fullName.length > clipAt && Array.from(base.slice(clipAt)).length <= 1) {
+        const prefix = fullName.slice(0, clipAt);
+        const clipped = folder + prefix + number + '.json';
+        if (!/[\uD800-\uDBFF]$/.test(prefix) && json.has(clipped)) {
+          local.push({path: clipped, rule: 'clipped'});
+        }
       }
       const candidates = [...new Map(local.map(x => [x.path, x])).values()];
       candidates.sort((a,b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
@@ -89,7 +108,7 @@
       row.shared = hits.some(h => claims.get(h.path).length > 1);
       if (row.shared || hits.length > 1) row.kind = 'ambiguous';
       else if (!hits.length) row.kind = 'missing';
-      else if (['stem','short','edited'].includes(hits[0].rule)) row.kind = 'hint';
+      else if (['stem','short','edited','clipped'].includes(hits[0].rule)) row.kind = 'hint';
       else row.kind = 'single';
       counts[row.kind]++;
       if (row.nearby.length) counts.album++;

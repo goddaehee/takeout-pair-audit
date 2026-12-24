@@ -14,7 +14,7 @@ const text = {
     local:'Local inspection · No network connection needed', total:'media files', sample:'Sample', empty:'No supported media found. Select an extracted folder, not a ZIP.',
     ambiguous:'Competing matches', album:'Album risk', missing:'No candidate', hint:'Weak clue', single:'One candidate',
     shared:'A candidate is shared with another file.', nearby:'Other folder · excluded', no:'No local candidate', here:'Same folder',
-    short:'Shortened suffix', stem:'Extension omitted', edited:'Edited variant', numbered:'Number moved', direct:'Full name', supplemental:'Supplemental',
+    clipped:'Shortened name', short:'Shortened suffix', stem:'Extension omitted', edited:'Edited variant', numbered:'Number moved', direct:'Full name', supplemental:'Supplemental',
     none:'No results for this filter.', unsupported:'This browser cannot select directories. Use a recent desktop browser or the CLI.'
   },
   ko: {
@@ -30,7 +30,7 @@ const text = {
     local:'내 기기에서만 검사 · 인터넷 연결 불필요',total:'개 미디어',sample:'예시',empty:'지원하는 사진이나 동영상이 없어요. ZIP의 압축을 풀고 폴더를 선택하세요.',
     ambiguous:'후보 충돌',album:'다른 앨범 주의',missing:'후보 없음',hint:'추정 후보',single:'후보 한 개',
     shared:'다른 파일도 같은 JSON을 후보로 사용합니다.',nearby:'다른 폴더 · 후보 제외',no:'같은 폴더에 후보가 없어요.',here:'같은 폴더',
-    short:'잘린 접미사',stem:'확장자 생략',edited:'편집본 추정',numbered:'번호 위치 변경',direct:'전체 이름',supplemental:'추가 정보',
+    clipped:'잘린 파일명',short:'잘린 접미사',stem:'확장자 생략',edited:'편집본 추정',numbered:'번호 위치 변경',direct:'전체 이름',supplemental:'추가 정보',
     none:'해당하는 결과가 없어요.',unsupported:'폴더를 선택할 수 없는 브라우저입니다. 데스크톱 브라우저나 CLI를 사용하세요.'
   }
 };
