@@ -1,6 +1,6 @@
 # Google 포토 내보내기 파일 연결 점검
 
-[ZIP 다운로드](https://github.com/goddaehee/takeout-pair-audit/archive/refs/heads/main.zip) · [English](README.md)
+[가상 파일로 체험하기](https://goddaehee.github.io/takeout-pair-audit/) · [v0.2.0 ZIP 다운로드](https://github.com/goddaehee/takeout-pair-audit/releases/download/v0.2.0/takeout-pair-audit-v0.2.0.zip) · [사용 경험 남기기](https://github.com/goddaehee/takeout-pair-audit/issues/1) · [English](README.md)
 
 사진의 날짜와 위치를 다시 입히기 전에, 다른 앨범에 있는 동명의 JSON이나 여러 사진이 동시에 가리키는 JSON을 찾아봅니다. 사진·동영상과 JSON의 **이름과 상대 경로만** 살펴봅니다. 파일을 열어 내용을 읽거나 외부로 보내거나 원본을 바꾸지 않습니다.
 

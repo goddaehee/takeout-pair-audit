@@ -1,6 +1,6 @@
 # Takeout Pair Audit
 
-[한국어 사용법](README.ko.md) · [Download ZIP](https://github.com/goddaehee/takeout-pair-audit/archive/refs/heads/main.zip) · [Report a naming pattern](https://github.com/goddaehee/takeout-pair-audit/issues/new)
+[Try the demo with sample files](https://goddaehee.github.io/takeout-pair-audit/) · [Download v0.2.0 ZIP](https://github.com/goddaehee/takeout-pair-audit/releases/download/v0.2.0/takeout-pair-audit-v0.2.0.zip) · [Give feedback](https://github.com/goddaehee/takeout-pair-audit/issues/1) · [한국어](README.ko.md)
 
 Check a Google Photos Takeout folder for files that might pick up someone else's date or location during an import. The audit uses **file names and relative paths only**. It runs locally with no dependencies, network requests or writes to your originals.
 
@@ -47,7 +47,7 @@ The default report contains the tool version and totals only. **Keep `--paths` o
 
 ## How to help
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md). A small set of invented names with the same punctuation and lengths is ideal. Please keep personal exports, paths, photos, locations and original JSON files out of public issues.
+To [report a naming pattern](https://github.com/goddaehee/takeout-pair-audit/issues/new), read [CONTRIBUTING.md](CONTRIBUTING.md) first. A small set of invented names with the same punctuation and lengths is ideal. Please keep personal exports, paths, photos, locations and original JSON files out of public issues.
 
 Naming examples were informed by [immich-go's tests](https://github.com/simulot/immich-go/blob/bc54ad2485b3e9c9b7c751445a28083950ffec60/adapters/googlePhotos/matcher_test.go), [TakeoutHelper #353](https://github.com/TheLastGimbus/GooglePhotosTakeoutHelper/issues/353) and [the album matching case](https://github.com/DanielBatesUK/google-photos-takeout-metadata-fixer/pull/3). The matching rules are heuristics. This is an independent project with no Google affiliation.
 
