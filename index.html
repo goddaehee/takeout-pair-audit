@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Takeout Pair Audit · Preview</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:790px;padding:0 24px 28px;background:#f8f7f2;color:#162e32;font:16px/1.5 system-ui,sans-serif;word-break:keep-all}
+header,footer,.photo,.folder,nav,.line{display:flex;align-items:center;gap:12px}
+header,footer,.line{justify-content:space-between}
+header{padding:22px 0;border-bottom:1px solid #d7ddd7}
+strong{letter-spacing:-.5px}
+.logo{display:inline-grid;place-items:center;background:#154e49;color:white;width:28px;height:28px;margin-right:8px;border-radius:8px;font:700 16px monospace}
+button,a{font:inherit;color:inherit;cursor:pointer}
+button{border:1px solid #bdcbc5;border-radius:12px;background:white;padding:6px 13px;font-size:14px}
+button:focus-visible,a:focus-visible{outline:3px solid #3167de;outline-offset:3px}
+button:hover:not(:disabled){border-color:#126454;background:#f0faf5}
+.tag{color:#19665a;font-size:13px;font-weight:750;letter-spacing:.07em;margin:28px 0 5px}
+h1{font-size:clamp(26px,4.4vw,38px);line-height:1.22;letter-spacing:-.04em;margin:0}
+p{margin:8px 0;color:#4e6265}
+.photo{margin:21px 0 12px;padding:16px 24px;background:#183f42;border-radius:18px;color:white;gap:22px}
+.photo svg{width:88px;border:4px solid #fff;border-radius:5px;transform:rotate(-4deg);flex:none}
+small{font:600 13px system-ui,sans-serif}
+.photo small{color:#baede0}
+code{font:600 clamp(15px,2.8vw,21px)/1.45 ui-monospace,monospace;display:block;overflow-wrap:anywhere}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choices button{text-align:left;padding:18px 22px;border-radius:16px;min-width:0}
+.folder{font-size:18px;font-weight:700;gap:10px}
+.folder svg{width:27px;flex:none}
+.choices code{margin:9px 0 0 37px;font-size:16px;font-weight:500}
+.line{margin-top:14px;padding-top:11px;border-top:1px solid #dce2df;font-weight:600;color:#315451}
+button:disabled{cursor:default;opacity:1}
+button.hit{border-color:#19836c;background:#e3f6ec}
+button.miss{background:#f4efe5;border-color:#ccba99}
+.miss .line{color:#7d4119}
+#answer{margin:16px 0}
+#answer p{font-size:15px;margin:4px 0}
+#answer strong{font-size:18px}
+footer{flex-wrap:wrap;border-top:1px solid #d7ddd7;padding-top:18px;margin-top:23px;font-size:14px}
+footer span{color:#506364}
+nav{gap:18px}
+a:first-child{background:#106357;color:white;border-radius:10px;padding:10px 15px;text-decoration:none;font-weight:650}
+a:hover{text-decoration:underline}
+@media(max-width:580px){
+body{padding:0 16px 18px;font-size:15px}
+header{padding:14px 0}
+.tag{margin-top:19px}
+.photo{padding:14px;gap:12px;margin-top:14px}
+.photo svg{width:55px}
+.choices{grid-template-columns:1fr;gap:9px}
+.choices button{display:grid;grid-template-columns:1fr auto;align-items:center;padding:11px 14px}
+.folder{font-size:16px;gap:7px}
+.folder svg{width:22px}
+.choices code{margin:4px 0 0 29px;font-size:14px}
+.line{grid-column:2;grid-row:1/3;border:0;padding:0;margin:0;gap:5px;font-size:13px}
+footer{margin-top:16px;padding-top:13px}
+}
+@media(max-width:355px){.line i{display:none}.logo{display:none}.choices code{margin-left:0}.photo svg{width:40px}}
+</style>
+<header><strong><span class="logo" aria-hidden="true">{ }</span>Takeout Pair Audit</strong><button id="lang"></button></header>
+<main>
+<div class="tag" id="tag"></div>
+<h1 id="question"></h1>
+<p id="lead"></p>
+<div class="photo">
+<svg viewBox="0 0 96 68" aria-hidden="true"><path fill="#a1dce5" d="M0 0h96v68H0z"/><circle cx="69" cy="19" r="11" fill="#ffdc79"/><path fill="#418584" d="M0 38 27 9 55 38 81 25 96 36V68H0"/><path fill="#fffdfa" d="m16 21 11-12 10 11-9-3-4 5-3-3"/><path fill="#21545a" d="M0 28q55 28 96 11v29H0"/><path fill="#64c6b5" d="M0 46h96v22H0"/><path stroke="#ffefb0" d="M58 50h18m-15 5h11m-9 5h6"/></svg>
+<div><small id="label"></small><code id="target"></code></div>
+</div>
+<div class="choices"></div>
+<div id="answer" role="status" aria-atomic="true"></div>
+</main>
+<footer><span id="privacy"></span><nav><a id="zip" href="https://github.com/goddaehee/takeout-pair-audit/releases/download/v0.2.0/takeout-pair-audit-v0.2.0.zip"></a><a href="https://github.com/goddaehee/takeout-pair-audit">GitHub ↗</a></nav></footer>
+<template id="card">
+<button><span class="folder"><svg viewBox="0 0 28 23" aria-hidden="true"><path fill="#cf8920" d="M1 20V3Q1 1 3 1H11L14 4H25Q27 4 27 7V20Z"/><rect y="7" width="28" height="15" rx="3" fill="#ffca5a"/></svg><b></b></span><code></code><span class="line"><span></span><i aria-hidden="true">→</i></span></button>
+</template>
+<script src="audit.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const photo = 'Trip-edited/IMG.jpg';
+const paths = ['Trip/IMG.jpg.json', photo+'.json'];
+let ko = navigator.language.startsWith('ko'), chosen = null, row;
+const t = (k,e) => ko ? k : e;
+$('target').textContent = photo;
+const buttons = paths.map(path => {
+  const button = $('card').content.firstElementChild.cloneNode(true);
+  const [folder,file] = path.split('/');
+  button.querySelector('b').textContent = folder;
+  button.querySelector('code').textContent = file;
+  button.onclick = () => {
+    if (chosen !== null) return;
+    row = PairAudit.audit([photo,...paths]).rows[0];
+    chosen = path;
+    render();
+  };
+  document.querySelector('.choices').append(button);
+  return button;
+});
+function render(){
+  document.documentElement.lang = ko ? 'ko' : 'en';
+  $('lang').textContent = t('English','한국어');
+  $('tag').textContent = t('Google 포토 · 가상 파일로 미리보기','Google Photos · Preview with fictional files');
+  $('question').textContent = t('이 사진의 JSON 후보는 어느 쪽일까요?', 'Which JSON is a candidate for this photo?');
+  $('lead').textContent = t('JSON에는 촬영 날짜가 담길 수 있어요. 파일 이름이 같을 때 어떤 폴더를 고를지 눌러 보세요.', 'A JSON file can hold the date a photo was taken. Both files have the same name. Pick a folder.');
+  $('label').textContent = t('사진이 있는 경로','Photo path');
+  $('privacy').textContent = t('개인 파일 없이 체험할 수 있어요.','No personal files needed.');
+  $('zip').textContent = t('오프라인 앱 ZIP 받기','Download offline ZIP');
+  const matches = path => row.candidates.some(c => c.path === path);
+  buttons.forEach((b,i)=>{
+    const path = paths[i], done = chosen !== null;
+    b.disabled = done;
+    let label = t('선택','Choose');
+    if(done){
+      b.className = matches(path) ? 'hit' : 'miss';
+      label = matches(path) ? t('후보','Candidate') : row.nearby.includes(path) ? t('제외','Excluded') : '—';
+      b.querySelector('i').textContent = path === chosen ? t('내 선택','Your pick') : '';
+    }
+    b.querySelector('.line span').textContent = label;
+  });
+  if (chosen === null) return;
+  const title = document.createElement('strong'), reason = document.createElement('p'), note = document.createElement('p');
+  title.textContent = matches(chosen) ? t('맞아요. 같은 폴더의 JSON이 후보예요.', 'Yes. The JSON in the same folder is a candidate.') : t('선택한 JSON은 다른 폴더에 있어 제외됐어요.', 'Your pick was excluded because it’s in another folder.');
+  const folder = row.candidates[0].path.split('/')[0], other = row.nearby[0].split('/')[0];
+  reason.textContent = t('사진과 이름이 일치하는 JSON이 '+folder+' 폴더에 있어요. 폴더명에서 -edited를 지우면 '+other+' 폴더의 다른 JSON을 잘못 고를 수 있어요.', 'The photo and its matching JSON are both in '+folder+'. Removing -edited from the folder name could point to the wrong JSON in '+other+'.');
+  note.textContent = t('이름만으로 촬영 날짜를 확인할 수는 없어요. 날짜를 적용하기 전에 가져오기 도구가 고른 파일을 확인하세요.', 'Names alone can’t verify the date. Check which file your importer chose before applying dates.');
+  $('answer').replaceChildren(title,reason,note);
+}
+$('lang').onclick = () => {ko = !ko; render()};
+render();
+</script>
+</html>
