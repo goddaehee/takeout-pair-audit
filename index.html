@@ -44,6 +44,8 @@ button:disabled{opacity:.55;cursor:default}
 #parts .actions{justify-content:flex-start;margin:19px 0 10px}
 #roots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin:18px 0}
 .root{display:flex;align-items:center;gap:12px;min-width:0;background:white;border:1px solid #ced9d6;border-radius:14px;padding:12px}
+#list bdi,#list code,.root bdi{white-space:pre-wrap;overflow-wrap:anywhere}
+.entry .conflict{display:block;color:#8c3813;font-weight:650;margin-top:5px}
 .root div{flex:1;min-width:0}.root bdi{display:block;font-weight:650;overflow-wrap:anywhere}
 .root button{padding:5px 10px;font-size:13px}
 .badge{font:700 15px ui-monospace,monospace;background:#e6efe8;color:#18554b;border-radius:50%;min-width:34px;text-align:center;line-height:34px}
@@ -96,7 +98,7 @@ button:disabled{opacity:.55;cursor:default}
 <button id="partDemo" data-i="demo"></button>
 <button id="clearParts" data-i="reset" hidden></button>
 </div>
-<input type="file" id="partFolder" webkitdirectory multiple hidden>
+<input type="file" id="partFolder" webkitdirectory hidden>
 <small data-i="partNote"></small>
 <div id="roots"></div>
 <div class="line"><div id="partStatus" role="status"></div><button id="partSave" data-i="save" hidden></button></div>
@@ -108,5 +110,5 @@ button:disabled{opacity:.55;cursor:default}
 <p id="partGuide" data-i="partGuide"></p>
 <details><summary data-i="help"></summary><p data-i="partLimits"></p></details>
 </section>
-<footer><span data-i="local"></span><span>v0.3.0-rc.1 · MIT · goddaehee</span></footer>
+<footer><span data-i="local"></span><span>v0.3.0-rc.2 · MIT · goddaehee</span></footer>
 </main><script src="audit.js"></script><script src="ui.js"></script><script src="parts-ui.js"></script></body></html>

@@ -3,7 +3,7 @@
   'use strict';
   const ext = /\.(?:avif|bmp|dng|gif|heic|heif|jpe?g|m4v|mkv|mov|mp4|avi|png|tiff?|webm|webp|3gp)$/i;
   const extra = '.supplemental-metadata';
-  const version = '0.3.0-rc.1';
+  const version = '0.3.0-rc.2';
   // Recognize whole edit markers only. Do not normalize the rest of the name.
   const editMarker = /-(?:edited|modifié|modifie\u0301|bearbeitet|edytowany|editado|ha editado|bewerkt|編集済み)(?=(?: ?\(\d+\))?$)/iu;
   const clipAt = 46; // UTF-16 code units before any moved copy number and .json;
@@ -41,8 +41,11 @@
   }
 
   function audit(paths) {
+    return inspect(paths, new Map());
+  }
+  function inspect(paths, claims) {
     const files = new Set(paths);
-    const json = new Set(), media = [], index = new Map(), claims = new Map();
+    const json = new Set(), media = [], index = new Map();
     for (const path of files) {
       if (/\.json$/i.test(path)) {
         json.add(path);
@@ -135,7 +138,10 @@
     }
     repeated.sort((a,b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
     // Overlay names only to discover possible pairs. Never pick a copy or a winner.
-    for (const row of audit(sources.keys()).rows) {
+    // Count claims before filtering so even a same-folder alternative is visible.
+    const claims = new Map();
+    const rows = inspect(sources.keys(), claims).rows;
+    for (const row of rows) {
       const owners = sources.get(row.path);
       if (owners.size !== 1) continue;
       const [from] = owners;
@@ -143,14 +149,18 @@
         const targets = sources.get(path);
         if (targets.size !== 1 || targets.has(from)) continue;
         const [to] = targets;
-        across.push({photo: row.path, from, json: path, to, rule});
+        const pair = {photo: row.path, from, json: path, to, rule};
+        if (row.candidates.length > 1) pair.alternatives = true;
+        if (claims.get(path).length > 1) pair.shared = true;
+        across.push(pair);
       }
     }
     return {version, parts: groups.length, files, repeated, across};
   }
 
   function partsSummary({version, parts, files, repeated, across}) {
-    return {version, parts, files, repeated: repeated.length, across: across.length};
+    const competing = across.filter(pair => pair.shared || pair.alternatives).length;
+    return {version, parts, files, repeated: repeated.length, across: across.length, competing};
   }
   const api = {audit, summary, compareParts, partsSummary, kinds, version};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

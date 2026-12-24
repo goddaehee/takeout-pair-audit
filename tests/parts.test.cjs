@@ -15,7 +15,7 @@ test('repeated paths exclude either endpoint, including repeated non-media files
   ];
   const result = compareParts(groups);
   assert.deepEqual(result, {
-    version:'0.3.0-rc.1', parts:3, files:10,
+    version:'0.3.0-rc.2', parts:3, files:10,
     repeated:[
       {path:'p.jpg',roots:[0,2]},
       {path:'q.jpg.json',roots:[0,2]},
@@ -32,11 +32,11 @@ test('same-folder and other-album hits stay out, competing split candidates rema
     ['A/a.jpg.supplemental-metadata.json']
   ];
   assert.deepEqual(compareParts(groups).across, [
-    {photo:'A/a-edited.jpg',from:1,json:'A/a-edited.jpg.json',to:0,rule:'direct'},
-    {photo:'A/a-edited.jpg',from:1,json:'A/a.jpg.json',to:0,rule:'edited'},
-    {photo:'A/a-edited.jpg',from:1,json:'A/a.jpg.supplemental-metadata.json',to:2,rule:'edited'},
-    {photo:'A/a.jpg',from:1,json:'A/a.jpg.json',to:0,rule:'direct'},
-    {photo:'A/a.jpg',from:1,json:'A/a.jpg.supplemental-metadata.json',to:2,rule:'supplemental'}
+    {photo:'A/a-edited.jpg',from:1,json:'A/a-edited.jpg.json',to:0,rule:'direct',alternatives:true},
+    {photo:'A/a-edited.jpg',from:1,json:'A/a.jpg.json',to:0,rule:'edited',alternatives:true,shared:true},
+    {photo:'A/a-edited.jpg',from:1,json:'A/a.jpg.supplemental-metadata.json',to:2,rule:'edited',alternatives:true,shared:true},
+    {photo:'A/a.jpg',from:1,json:'A/a.jpg.json',to:0,rule:'direct',alternatives:true,shared:true},
+    {photo:'A/a.jpg',from:1,json:'A/a.jpg.supplemental-metadata.json',to:2,rule:'supplemental',alternatives:true,shared:true}
   ]);
 });
 
@@ -44,7 +44,7 @@ test('exact relative spelling and root order survive empty groups, summary only 
   const result = compareParts([[],['D/é.jpg','d/é.jpg','d/e\u0301.jpg'],['D/é.jpg.json']]);
   assert.deepEqual(result.across,[{photo:'D/é.jpg',from:1,json:'D/é.jpg.json',to:2,rule:'direct'}]);
   result.hidden = 'secret';
-  assert.deepEqual(partsSummary(result),{version:'0.3.0-rc.1',parts:3,files:4,repeated:0,across:1});
+  assert.deepEqual(partsSummary(result),{version:'0.3.0-rc.2',parts:3,files:4,repeated:0,across:1,competing:0});
 });
 
 function folders(t) {
@@ -66,7 +66,7 @@ test('CLI parts accepts prefix siblings, ignores symlinks and prints only relati
   if (process.platform !== 'win32') fs.symlinkSync(b,path.join(a,'link'));
   const counts = cli('--parts',a,b);
   assert.equal(counts.status,0,counts.stderr);
-  assert.deepEqual(JSON.parse(counts.stdout),{version:'0.3.0-rc.1',parts:2,files:4,repeated:1,across:1});
+  assert.deepEqual(JSON.parse(counts.stdout),{version:'0.3.0-rc.2',parts:2,files:4,repeated:1,across:1,competing:0});
   const full = cli('--parts','--paths',a,b);
   assert.equal(full.status,0,full.stderr);
   assert.doesNotMatch(full.stdout,/private/);
@@ -88,4 +88,24 @@ test('CLI rejects invalid, overlapping and aliased roots without reporting priva
     assert.equal(result.stdout,'');
     assert.doesNotMatch(result.stderr,/private|missing|sub/);
   }
+});
+
+test('a local candidate competes even when only one pair crosses folders', () => {
+  const result = compareParts([['A.jpg','A.jpg.json'],['A.jpg.supplemental-metadata.json']]);
+  assert.equal(result.across.length, 1);
+  assert.equal(result.across[0].alternatives, true);
+  assert.equal(partsSummary(result).competing, 1);
+});
+
+test('a shared JSON flags both pairs, without double-counting a second reason', () => {
+  const result = compareParts([['A.jpg','A-edited.jpg','A.jpg.json'],['A.jpg.supplemental-metadata.json']]);
+  assert.equal(result.across.length, 2);
+  assert.ok(result.across.every(p=>p.shared && p.alternatives));
+  assert.equal(partsSummary(result).competing, 2);
+});
+
+test('repeating a media path does not hide its claim on another pair', () => {
+  const result = compareParts([['A.jpg','A-edited.jpg'],['A.jpg','A.jpg.json']]);
+  assert.deepEqual(result.across.map(p=>[p.photo,p.shared,!!p.alternatives]), [['A-edited.jpg',true,false]]);
+  assert.equal(partsSummary(result).competing, 1);
 });

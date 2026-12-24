@@ -3,7 +3,7 @@
   const pageSize=24;
   const sections=['repeated','across'];
   const visible={repeated:pageSize,across:pageSize};
-  let groups=[], demo=false, comparison=null, empty=false;
+  let groups=[], demo=false, comparison=null, notice='';
 
   function activate(parts) {
     by('oneView').hidden=parts;
@@ -36,6 +36,8 @@
         }else{
           cell.append(node('small','#'+(row.from+1)+' → #'+(row.to+1)+' · '+t[row.rule]),
                       node('code',row.photo),node('code',row.json));
+          if(row.alternatives)cell.append(node('small',t.moreJson,'conflict'));
+          if(row.shared)cell.append(node('small',t.moreMedia,'conflict'));
         }
         list.append(cell);
       }
@@ -73,12 +75,12 @@
     const summary=comparison
       ?quantity(comparison.parts,'part')+' · '+quantity(comparison.files,'file')
       :groups.length?t.addAnother:t.addTwo;
-    by('partStatus').textContent=(demo?t.sample+' · ':'')+(empty?t.emptyPart:summary);
+    by('partStatus').textContent=(demo?t.sample+' · ':'')+(notice?t[notice]+' · '+summary:summary);
     renderRows();
   }
 
   function refresh(){
-    empty=false;
+    notice='';
     comparison=groups.length>=2?PairAudit.compareParts(groups.map(g=>g.paths)):null;
     by('partQuery').value='';
     visible.repeated=visible.across=pageSize;
@@ -96,11 +98,18 @@
       const relative=file.webkitRelativePath;
       const slash=relative.indexOf('/');
       if(slash<1||slash===relative.length-1)continue;
-      name=relative.slice(0,slash);
+      const root=relative.slice(0,slash);
+      if(name && name!==root){
+        e.target.value='';
+        notice='multipleRoots';
+        renderParts();
+        return;
+      }
+      name=root;
       paths.push(relative.slice(slash+1));
     }
     e.target.value='';
-    if(!paths.length){empty=true;renderParts();return;}
+    if(!paths.length){notice='emptyPart';renderParts();return;}
     // A real selection always starts a fresh comparison after the fictional demo.
     if(demo){groups=[];demo=false;}
     groups.push({name,paths});
@@ -109,7 +118,7 @@
   by('partDemo').onclick=()=>{
     demo=true;
     groups=[
-      {name:'Takeout-001',paths:['Trip/Sea.jpg','Trip/Sea.jpg.json','Seoul/Spring(1).jpg']},
+      {name:'Takeout-001',paths:['Trip/Sea.jpg','Trip/Sea.jpg.json','Seoul/Spring(1).jpg','Seoul/Spring-edited(1).jpg']},
       {name:'Takeout-002',paths:['Trip/Sea.jpg','Trip/Sea.jpg.json','Seoul/Spring.jpg.supplemental-metadata(1).json']}
     ];
     refresh();

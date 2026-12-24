@@ -6,13 +6,15 @@ Check a Google Photos Takeout folder for files that might pick up someone else's
 
 For example, a tool that removes `-edited` from a whole path might use `Trip/IMG.jpg.json` for `Trip-edited/IMG.jpg`. This tool shows the other folder as a risk and excludes it from the candidates.
 
-## Compare archive parts · v0.3.0-rc.1 local preview
+## Compare archive parts · v0.3.0-rc.2 local preview
 
-Open **index.html** from this ZIP on desktop. Select **Compare archive parts → Try a sample**. You should see two repeated paths and one cross-folder candidate among six fictional files.
+Open **index.html** from this ZIP on desktop. Select **Compare archive parts → Try a sample**. Among seven fictional files, two paths repeat. The original photo and its edit both point to one JSON in another folder. Both rows show **Check first**.
 
 1. Keep the ZIPs and extract each into its own empty folder. Use **Add a folder** for each one. Pick the same depth, for example the parent of Takeout in every part. A real selection replaces the sample.
 2. **Repeated paths** counts exact relative names present in multiple folders. The files may differ. **Possible matches across folders** counts media and JSON combinations in different folders. A path repeated across parts is excluded from either end of a pair.
 3. Remove accidental repeats. The browser cannot reliably distinguish a folder selected twice. **Save counts only** includes the version and totals for the full comparison, even after filtering. Each mode resets independently.
+
+**Check first** flags a file with other possible JSONs (including in its own folder), or a JSON claimed by another media file. The saved `competing` total counts each flagged cross-folder pair once, even with both warnings. Unflagged pairs still need verification. Long, truncated names can hide matches.
 
 Case and Unicode spellings matter. Empty folders and file-versus-directory collisions are outside this check. Never delete or overwrite originals based on these results.
 
