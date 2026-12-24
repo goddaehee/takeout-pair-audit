@@ -34,11 +34,38 @@ code{font:14px/1.65 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
 summary{cursor:pointer;font-weight:600}summary span{display:inline-block;padding:3px 9px;margin-right:10px;font-size:13px;border-radius:7px}
 details p{margin:10px 0;font-size:15px}details code{display:block}#pager{margin:18px 0}#warning{color:#8a4318;max-width:none;background:#fff0d8;border-radius:12px;padding:13px 16px}footer{border-bottom:0;border-top:1px solid #cbd6d6;margin:30px auto}
 @media(max-width:680px){.pair{grid-template-columns:1fr;gap:4px}.pair i{display:none}.example{padding:21px}#start{margin-top:40px}#stats{grid-template-columns:1fr 1fr}#stats button{padding:9px 12px}#stats b{display:inline;font-size:17px;margin-right:8px}header strong{font-size:17px}#start>p{font-size:16px}body{overflow-wrap:anywhere}}
+button:disabled{opacity:.55;cursor:default}
+#switch{display:flex;gap:4px;background:#e7ece6;padding:5px;border-radius:15px;margin:23px auto 0;width:fit-content;max-width:100%}
+#switch button{font-size:15px;line-height:1.35;background:transparent;border:0;color:#46615e}
+#switch button[aria-pressed=true]{background:white;color:#15584f;box-shadow:0 1px 4px #122f2a18}
+#parts{max-width:850px;margin:30px auto 24px}
+#parts h1{font-size:clamp(29px,4vw,41px);margin:12px 0}
+#parts p{max-width:none;margin:9px 0 16px}
+#parts .actions{justify-content:flex-start;margin:19px 0 10px}
+#roots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin:18px 0}
+.root{display:flex;align-items:center;gap:12px;min-width:0;background:white;border:1px solid #ced9d6;border-radius:14px;padding:12px}
+.root div{flex:1;min-width:0}.root bdi{display:block;font-weight:650;overflow-wrap:anywhere}
+.root button{padding:5px 10px;font-size:13px}
+.badge{font:700 15px ui-monospace,monospace;background:#e6efe8;color:#18554b;border-radius:50%;min-width:34px;text-align:center;line-height:34px}
+#partStatus{font-weight:600;margin:16px 0}
+#partQuery{width:min(100%,420px)}
+#parts .resultbox{border-radius:17px;border:1px solid #ced9d6;padding:17px 20px;margin:16px 0;background:white;overflow-wrap:anywhere}
+.resultbox h2{font-size:19px;margin:0}.resultbox p{font-size:14px}
+#repeated h2{color:#9a431e}#across h2{color:#096356}
+.entry{padding:10px 0;border-top:1px solid #d7ddd9}.entry code{display:block;white-space:pre-wrap;unicode-bidi:plaintext}
+#parts .resultbox button{font-size:14px;padding:6px 12px}
+#partGuide{background:#e4eee8;color:#20544d;padding:13px 15px;border-radius:12px}
+@media(max-width:525px){#switch button{padding:9px 12px;font-size:14px}#parts .actions{gap:8px}#parts button{font-size:14px;padding:9px 12px}#parts .resultbox{padding:15px}#parts{margin-top:20px}}
 </style>
 </head>
 <body><main>
 <header><strong>Takeout Pair Audit</strong><button id="language">한국어</button></header>
 <noscript>Enable JavaScript to inspect file names. 자바스크립트를 켜세요.</noscript>
+<div id="switch" role="group">
+<button id="oneMode" data-i="oneMode" aria-pressed="true"></button>
+<button id="partsMode" data-i="partsMode" aria-pressed="false"></button>
+</div>
+<div id="oneView">
 <section id="start">
 <div class="tag" data-i="tag"></div>
 <h1 data-i="headline"></h1>
@@ -59,5 +86,27 @@ details p{margin:10px 0;font-size:15px}details code{display:block}#pager{margin:
 <div class="line" id="pager"><button id="prev" data-i="prev"></button><button id="next" data-i="next"></button></div>
 </section>
 <details><summary data-i="help"></summary><p data-i="steps"></p><p data-i="limits"></p></details>
-<footer><span data-i="local"></span><span>v0.2.0 · MIT · goddaehee</span></footer>
-</main><script src="audit.js"></script><script src="ui.js"></script></body></html>
+</div>
+<section id="parts" hidden>
+<div class="tag" data-i="tag"></div>
+<h1 data-i="partTitle"></h1>
+<p data-i="partLead"></p>
+<div class="actions">
+<button id="addPart" class="primary" data-i="addPart"></button>
+<button id="partDemo" data-i="demo"></button>
+<button id="clearParts" data-i="reset" hidden></button>
+</div>
+<input type="file" id="partFolder" webkitdirectory multiple hidden>
+<small data-i="partNote"></small>
+<div id="roots"></div>
+<div class="line"><div id="partStatus" role="status"></div><button id="partSave" data-i="save" hidden></button></div>
+<div id="partReport" hidden>
+<input type="search" id="partQuery" autocomplete="off">
+<article class="resultbox" id="repeated"><h2></h2><p data-i="repeatExplain"></p><div></div><button data-i="more"></button></article>
+<article class="resultbox" id="across"><h2></h2><p data-i="acrossExplain"></p><div></div><button data-i="more"></button></article>
+</div>
+<p id="partGuide" data-i="partGuide"></p>
+<details><summary data-i="help"></summary><p data-i="partLimits"></p></details>
+</section>
+<footer><span data-i="local"></span><span>v0.3.0-rc.1 · MIT · goddaehee</span></footer>
+</main><script src="audit.js"></script><script src="ui.js"></script><script src="parts-ui.js"></script></body></html>

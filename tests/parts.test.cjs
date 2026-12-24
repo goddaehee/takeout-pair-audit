@@ -1,0 +1,91 @@
+'use strict';
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {spawnSync} = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const {compareParts, partsSummary} = require('../audit.js');
+
+test('repeated paths exclude either endpoint, including repeated non-media files in totals', () => {
+  const groups = [
+    ['z.txt','p.jpg','q.jpg.json','p.jpg'],
+    ['p.jpg.json','q.jpg','z.txt'],
+    ['z.txt','q.jpg.json','p.jpg']
+  ];
+  const result = compareParts(groups);
+  assert.deepEqual(result, {
+    version:'0.3.0-rc.1', parts:3, files:10,
+    repeated:[
+      {path:'p.jpg',roots:[0,2]},
+      {path:'q.jpg.json',roots:[0,2]},
+      {path:'z.txt',roots:[0,1,2]}
+    ], across:[]
+  });
+  assert.deepEqual(compareParts(groups.map(names=>[...names].reverse())),result);
+});
+
+test('same-folder and other-album hits stay out, competing split candidates remain visible', () => {
+  const groups = [
+    ['A/a.jpg.json','B/q.jpg.json','A/a-edited.jpg.json'],
+    ['A/a-edited.jpg','A/a-edited.json','A/q.jpg','A/a.jpg'],
+    ['A/a.jpg.supplemental-metadata.json']
+  ];
+  assert.deepEqual(compareParts(groups).across, [
+    {photo:'A/a-edited.jpg',from:1,json:'A/a-edited.jpg.json',to:0,rule:'direct'},
+    {photo:'A/a-edited.jpg',from:1,json:'A/a.jpg.json',to:0,rule:'edited'},
+    {photo:'A/a-edited.jpg',from:1,json:'A/a.jpg.supplemental-metadata.json',to:2,rule:'edited'},
+    {photo:'A/a.jpg',from:1,json:'A/a.jpg.json',to:0,rule:'direct'},
+    {photo:'A/a.jpg',from:1,json:'A/a.jpg.supplemental-metadata.json',to:2,rule:'supplemental'}
+  ]);
+});
+
+test('exact relative spelling and root order survive empty groups, summary only allows totals', () => {
+  const result = compareParts([[],['D/é.jpg','d/é.jpg','d/e\u0301.jpg'],['D/é.jpg.json']]);
+  assert.deepEqual(result.across,[{photo:'D/é.jpg',from:1,json:'D/é.jpg.json',to:2,rule:'direct'}]);
+  result.hidden = 'secret';
+  assert.deepEqual(partsSummary(result),{version:'0.3.0-rc.1',parts:3,files:4,repeated:0,across:1});
+});
+
+function folders(t) {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(),'private-test-'));
+  t.after(()=>fs.rmSync(base,{recursive:true,force:true}));
+  const a = path.join(base,'private-a'), b = a+'b', child = path.join(a,'sub');
+  fs.mkdirSync(child,{recursive:true});
+  fs.mkdirSync(b);
+  return {base,a,b,child};
+}
+
+const cli = (...args) => spawnSync(process.execPath,[path.join(__dirname,'../cli.cjs'),...args],{encoding:'utf8',timeout:5000});
+
+test('CLI parts accepts prefix siblings, ignores symlinks and prints only relative paths on request', t => {
+  const {a,b} = folders(t);
+  fs.writeFileSync(path.join(a,'secret(2).jpg'),'');
+  fs.writeFileSync(path.join(b,'secret.jpg(2).json'),'invalid JSON');
+  for (const dir of [a,b]) fs.writeFileSync(path.join(dir,'secret.txt'),'');
+  if (process.platform !== 'win32') fs.symlinkSync(b,path.join(a,'link'));
+  const counts = cli('--parts',a,b);
+  assert.equal(counts.status,0,counts.stderr);
+  assert.deepEqual(JSON.parse(counts.stdout),{version:'0.3.0-rc.1',parts:2,files:4,repeated:1,across:1});
+  const full = cli('--parts','--paths',a,b);
+  assert.equal(full.status,0,full.stderr);
+  assert.doesNotMatch(full.stdout,/private/);
+  assert.deepEqual(JSON.parse(full.stdout),compareParts([['secret(2).jpg','secret.txt'],['secret.jpg(2).json','secret.txt']]));
+});
+
+test('CLI rejects invalid, overlapping and aliased roots without reporting private paths or partial totals', t => {
+  const {base,a,b,child} = folders(t);
+  const bad = [[a,b],['--parts',a],['--parts',a,a],['--parts',a,child],['--parts',child,b,a],
+    ['--parts',a,b+'-missing'],['--parts',a,''],['--parts',a,'--private']];
+  if (process.platform !== 'win32') {
+    const alias = path.join(base,'private-link');
+    fs.symlinkSync(a,alias);
+    bad.push(['--parts',b,alias],['--parts',a,path.join(alias,'sub')],['--parts',child,path.join(alias,'sub')]);
+  }
+  for (const args of bad) {
+    const result = cli('--paths',...args);
+    assert.equal(result.status,1);
+    assert.equal(result.stdout,'');
+    assert.doesNotMatch(result.stderr,/private|missing|sub/);
+  }
+});

@@ -3,7 +3,7 @@
   'use strict';
   const ext = /\.(?:avif|bmp|dng|gif|heic|heif|jpe?g|m4v|mkv|mov|mp4|avi|png|tiff?|webm|webp|3gp)$/i;
   const extra = '.supplemental-metadata';
-  const version = '0.2.0';
+  const version = '0.3.0-rc.1';
   // Recognize whole edit markers only. Do not normalize the rest of the name.
   const editMarker = /-(?:edited|modifié|modifie\u0301|bearbeitet|edytowany|editado|ha editado|bewerkt|編集済み)(?=(?: ?\(\d+\))?$)/iu;
   const clipAt = 46; // UTF-16 code units before any moved copy number and .json;
@@ -119,7 +119,40 @@
   function summary({version, total, counts}) {
     return {version, total, counts: Object.fromEntries(kinds.map(k => [k, counts[k]]))};
   }
-  const api = {audit, summary, kinds, version};
+  function compareParts(groups) {
+    const sources = new Map();
+    let files = 0;
+    groups.forEach((names, root) => {
+      files += names.length;
+      for (const path of names) {
+        if (!sources.has(path)) sources.set(path, new Set());
+        sources.get(path).add(root);
+      }
+    });
+    const repeated = [], across = [];
+    for (const [path, roots] of sources) {
+      if (roots.size > 1) repeated.push({path, roots: [...roots]});
+    }
+    repeated.sort((a,b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+    // Overlay names only to discover possible pairs. Never pick a copy or a winner.
+    for (const row of audit(sources.keys()).rows) {
+      const owners = sources.get(row.path);
+      if (owners.size !== 1) continue;
+      const [from] = owners;
+      for (const {path, rule} of row.candidates) {
+        const targets = sources.get(path);
+        if (targets.size !== 1 || targets.has(from)) continue;
+        const [to] = targets;
+        across.push({photo: row.path, from, json: path, to, rule});
+      }
+    }
+    return {version, parts: groups.length, files, repeated, across};
+  }
+
+  function partsSummary({version, parts, files, repeated, across}) {
+    return {version, parts, files, repeated: repeated.length, across: across.length};
+  }
+  const api = {audit, summary, compareParts, partsSummary, kinds, version};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.PairAudit = api;
 })();

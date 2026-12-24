@@ -2,12 +2,24 @@
 const by = id => document.getElementById(id);
 const text = {
   en: {
+    oneMode:'Check one folder', partsMode:'Compare archive parts',
+    partTitle:'Check before combining folders',
+    partLead:'Extract each Takeout ZIP to its own folder. Add folders one at a time, starting at the same level in each archive.',
+    addPart:'Add a folder', partNote:'The browser may say “Upload”. This offline tool uses names only and sends nothing.',
+    partGuide:'Keep your original ZIPs. A repeated path can mean an overwrite. A possible JSON match in another folder needs independent verification.',
+    partLimits:'The browser cannot tell if you picked the same folder twice. Remove accidental repeats. Paths are compared exactly, including case. This check ignores empty folders and file-versus-directory conflicts. Candidates use the same media formats as the single-folder check. It cannot verify file contents, dates, or backup completeness.',
+    remove:'Remove', more:'Show more',
+    addTwo:'Choose two or more folders or try the sample.', addAnother:'Add another folder to compare.',
+    repeated:'Repeated paths', across:'Possible matches across folders',
+    repeatExplain:'The same relative path appears in multiple folders. These files could have different contents.',
+    acrossExplain:'A media file and JSON in separate folders have compatible names. Paths that occur in multiple folders are excluded. A photo may have several candidates.',
+    emptyPart:'No files to compare. Choose an extracted folder with files.', noHits:'None found in this selection.',
     tag:'Offline · File names only', headline:'Which photos might get the wrong date?',
     lead:'Before importing your Google Photos Takeout, check which photos and videos have competing metadata files or no clear match.',
     pick:'Choose extracted folder', demo:'Try a sample', privacy:'No file contents read. No uploads. No changes to your photos.',
     example:'Two albums, one file name', exampleHint:'Example of a risky match',
     reason:'Removing “-edited” from the entire path can point to another album. We show that risk separately.',
-    help:'What do the results mean?', steps:'Extract all archive parts first. Select the common folder. Your browser may call this an upload, but this local page sends nothing. Choose a category and expand a file to inspect its possible JSON metadata files. Keep your originals until you verify dates and locations independently.',
+    help:'What do the results mean?', steps:'Select an extracted folder. For separate ZIPs, choose Compare archive parts before combining them. Your browser may call this an upload, but this local page sends nothing. Choose a category and expand a file to inspect its possible JSON metadata files. Keep your originals until you verify dates and locations independently.',
     limits:'A single candidate can still be wrong. A missing candidate may be a shortened name or a file outside your selection. This tool cannot verify metadata, detect every naming scheme, or tell whether a backup is complete.',
     save:'Save counts only', reset:'Start over', all:'All files', query:'Filter by file or folder', prev:'Previous',next:'Next',
     warning:'Album risk overlaps other categories. Only selected folders are visible. Verify dates and locations before writing metadata.',
@@ -18,12 +30,24 @@ const text = {
     none:'No results for this filter.', unsupported:'This browser cannot select directories. Use a recent desktop browser or the CLI.'
   },
   ko: {
+    oneMode:'한 폴더 검사', partsMode:'분할 폴더 비교',
+    partTitle:'폴더를 합치기 전에 확인하세요',
+    partLead:'Takeout ZIP을 각각 다른 폴더에 풀어 주세요. 압축을 푼 위치를 기준으로 같은 깊이의 폴더를 하나씩 추가하세요.',
+    addPart:'폴더 추가', partNote:'브라우저에 업로드 안내가 떠도 파일명만 확인해요. 외부로 보내지 않아요.',
+    partGuide:'원본 ZIP을 보관하세요. 같은 경로에 있는 파일은 덮어쓸 수 있어요. 다른 폴더에서 찾은 JSON은 연결하기 전에 직접 확인하세요.',
+    partLimits:'브라우저는 같은 폴더를 두 번 선택했는지 알 수 없어요. 실수로 중복 추가했다면 목록에서 지우세요. 대소문자까지 일치하는 경로를 비교해요. 빈 폴더나 파일과 폴더 사이의 충돌은 검사하지 않아요. 사진 후보는 한 폴더 검사와 같은 형식을 지원해요. 파일 내용, 촬영 날짜, 백업의 완전성은 확인할 수 없어요.',
+    remove:'목록에서 빼기', more:'더 보기',
+    addTwo:'폴더를 두 개 이상 추가하거나 예시를 열어 보세요.', addAnother:'비교할 폴더를 하나 더 추가하세요.',
+    repeated:'같은 경로', across:'다른 폴더의 JSON 후보',
+    repeatExplain:'여러 폴더에 같은 상대 경로가 있어요. 내용이 같은지는 알 수 없어요.',
+    acrossExplain:'사진과 JSON이 서로 다른 폴더에 있지만 이름이 맞아요. 경로가 중복된 파일은 제외했어요. 사진 한 장에 후보가 여러 개일 수 있어요.',
+    emptyPart:'비교할 파일이 없어요. 파일이 들어 있는 폴더를 선택하세요.', noHits:'선택한 폴더에서 찾지 못했어요.',
     tag:'오프라인 · 파일명만 확인',headline:'사진에 다른 날짜가 붙을까 걱정되나요?',
     lead:'Google 포토에서 내보낸 사진과 동영상에 연결될 JSON 파일이 여러 개이거나 찾기 어려운 경우를 먼저 확인하세요.',
     pick:'압축 푼 폴더 선택',demo:'예시로 체험하기',privacy:'파일 내용을 읽지 않아요. 전송하거나 원본을 변경하지 않아요.',
     example:'다른 앨범에 같은 사진 이름이 있을 때',exampleHint:'잘못 연결될 수 있는 예시',
     reason:'전체 경로에서 “-edited”를 지우면 다른 앨범을 가리킬 수 있어요. 이 위험을 따로 표시합니다.',
-    help:'어떻게 확인하나요?', steps:'먼저 나눠 받은 압축 파일을 모두 풀고 상위 폴더를 선택하세요. 브라우저에 업로드라는 표현이 나와도 이 페이지는 아무것도 전송하지 않습니다. 분류를 선택한 뒤 파일 이름을 누르면 같은 폴더에서 찾은 JSON 후보를 볼 수 있어요. 날짜와 위치를 직접 확인할 때까지 원본을 보관하세요.',
+    help:'어떻게 확인하나요?', steps:'압축을 푼 폴더를 선택하세요. ZIP이 여러 개라면 합치기 전에 분할 폴더 비교를 사용하세요. 브라우저에 업로드라는 표현이 나와도 이 페이지는 아무것도 전송하지 않습니다. 분류를 선택한 뒤 파일 이름을 누르면 같은 폴더에서 찾은 JSON 후보를 볼 수 있어요. 날짜와 위치를 직접 확인할 때까지 원본을 보관하세요.',
     limits:'후보가 하나여도 잘못 연결될 수 있어요. 이름이 잘렸거나 선택 범위 밖에 있으면 후보가 없다고 표시될 수 있습니다. 실제 촬영 정보, 모든 이름 규칙, 백업의 완전성은 확인할 수 없습니다.',
     save:'건수만 저장',reset:'다시 시작',all:'전체 보기',query:'파일명 또는 폴더명 검색',prev:'이전',next:'다음',
     warning:'다른 앨범 주의는 다른 분류와 겹칠 수 있어요. 선택한 폴더 안에서만 비교합니다. 적용 전 촬영 정보는 직접 확인하세요.',
@@ -104,9 +128,10 @@ by('reset').onclick=()=>{
   result=null;by('list').replaceChildren();by('query').value='';
   by('report').hidden=true;by('start').hidden=false;by('pick').focus();
 };
-by('save').onclick=()=>{
+function saveCounts(counts){
   const a=document.createElement('a');a.download='takeout-counts.json';
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(PairAudit.summary(result),null,2)+'\n'],{type:'application/json'}));
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(counts,null,2)+'\n'],{type:'application/json'}));
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-};
+}
+by('save').onclick=()=>saveCounts(PairAudit.summary(result));
 translate();

@@ -1,15 +1,27 @@
 # Takeout Pair Audit
 
-[Try the demo with sample files](https://goddaehee.github.io/takeout-pair-audit/) · [Download v0.2.0 ZIP](https://github.com/goddaehee/takeout-pair-audit/releases/download/v0.2.0/takeout-pair-audit-v0.2.0.zip) · [Give feedback](https://github.com/goddaehee/takeout-pair-audit/issues/1) · [한국어](README.ko.md)
+[Try the demo with sample files](https://goddaehee.github.io/takeout-pair-audit/) · [Stable v0.2.0 ZIP](https://github.com/goddaehee/takeout-pair-audit/releases/download/v0.2.0/takeout-pair-audit-v0.2.0.zip) · [Give feedback](https://github.com/goddaehee/takeout-pair-audit/issues/1) · [한국어](README.ko.md)
 
 Check a Google Photos Takeout folder for files that might pick up someone else's date or location during an import. The audit uses **file names and relative paths only**. It runs locally with no dependencies, network requests or writes to your originals.
 
 For example, a tool that removes `-edited` from a whole path might use `Trip/IMG.jpg.json` for `Trip-edited/IMG.jpg`. This tool shows the other folder as a risk and excludes it from the candidates.
 
+## Compare archive parts · v0.3.0-rc.1 local preview
+
+Open **index.html** from this ZIP on desktop. Select **Compare archive parts → Try a sample**. You should see two repeated paths and one cross-folder candidate among six fictional files.
+
+1. Keep the ZIPs and extract each into its own empty folder. Use **Add a folder** for each one. Pick the same depth, for example the parent of Takeout in every part. A real selection replaces the sample.
+2. **Repeated paths** counts exact relative names present in multiple folders. The files may differ. **Possible matches across folders** counts media and JSON combinations in different folders. A path repeated across parts is excluded from either end of a pair.
+3. Remove accidental repeats. The browser cannot reliably distinguish a folder selected twice. **Save counts only** includes the version and totals for the full comparison, even after filtering. Each mode resets independently.
+
+Case and Unicode spellings matter. Empty folders and file-versus-directory collisions are outside this check. Never delete or overwrite originals based on these results.
+
+![Sample split results](docs/parts.png)
+
 ## Try it in a minute
 
 1. Download and extract this project's ZIP. Keep the files together. Open **index.html** in a recent desktop browser and choose **Try a sample**. No installation or account is needed.
-2. Extract all parts of your Takeout archive. Choose their common parent folder. The browser may label the folder picker “Upload”. This local page makes no network requests. It works offline.
+2. For a single extraction, choose its folder. If you have several ZIPs, extract each separately and use **Compare archive parts** before combining them. The browser may label the folder picker “Upload”. This local page makes no network requests. It works offline.
 3. Pick a category and expand a file to see the possible JSON files. Use **Save counts only** for a summary without names or paths. Even counts can reveal the size of your library.
 4. Review uncertain pairs in your import tool. Keep your original archive until you have independently checked the results.
 
@@ -40,10 +52,11 @@ Node.js 22 or later. Run from the extracted project folder.
 ```sh
 node cli.cjs "/path/to/Takeout"
 node cli.cjs --paths "/path/to/Takeout"
+node cli.cjs --parts "/path/to/part1" "/path/to/part2"
 node --test tests/*.test.cjs
 ```
 
-The default report contains the tool version and totals only. **Keep `--paths` output private**. It includes relative file names. The CLI skips symbolic link entries and rejects a symlink as the final component of the root path. Parent components may resolve through links. A nonzero exit status indicates an input or traversal error. Findings alone do not change the exit status.
+The CLI rejects duplicate and nested part roots. With `--paths`, part indexes start at zero. The browser numbers them from one. The default report contains the tool version and totals only. **Keep `--paths` output private**. It includes relative file names. The CLI skips symbolic link entries and rejects a symlink as the final component of the root path. Parent components may resolve through links. A nonzero exit status indicates an input or traversal error. Findings alone do not change the exit status.
 
 ## How to help
 
