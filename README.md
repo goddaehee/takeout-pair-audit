@@ -2,17 +2,25 @@
 
 [Try the demo with sample files](https://goddaehee.github.io/takeout-pair-audit/) · [Stable v0.2.0 ZIP](https://github.com/goddaehee/takeout-pair-audit/releases/download/v0.2.0/takeout-pair-audit-v0.2.0.zip) · [Give feedback](https://github.com/goddaehee/takeout-pair-audit/issues/1) · [한국어](README.ko.md)
 
-Check a Google Photos Takeout folder for files that might pick up someone else's date or location during an import. The audit uses **file names and relative paths only**. It runs locally with no dependencies, network requests or writes to your originals.
+Check a Google Photos Takeout folder for files that might pick up someone else's date or location during an import. By default the audit uses **file names and relative paths only**. You can opt into file size comparisons for repeated paths across parts. It runs locally with no dependencies, network requests or writes to your originals.
 
 For example, a tool that removes `-edited` from a whole path might use `Trip/IMG.jpg.json` for `Trip-edited/IMG.jpg`. This tool shows the other folder as a risk and excludes it from the candidates.
 
-## Compare archive parts · v0.3.0-rc.3 local preview
+## Compare archive parts · v0.3.0-rc.4 local preview
 
 Open **index.html** from this ZIP on desktop. Select **Compare archive parts → Try a sample**. Among nine fictional files, two paths repeat. IMG.JPG and img.jpg might collide on the destination drive. The original photo and its edit both point to one JSON in another folder. Both rows show **Check first**.
 
 1. Keep the ZIPs and extract each into its own empty folder. Use **Add a folder** for each one. Pick the same depth, for example the parent of Takeout in every part. A real selection replaces the sample.
 2. **Repeated paths** counts exact relative names present in multiple folders. The files may differ. **Possible matches across folders** counts media and JSON combinations in different folders. A path repeated across parts is excluded from either end of a pair.
 3. Remove accidental repeats. The browser cannot reliably distinguish a folder selected twice. **Save counts only** includes the version and totals for the full comparison, even after filtering. Each mode resets independently.
+
+### Review different sizes first
+
+Before adding a folder, select **Compare file sizes for repeated paths**. Try it on the sample. The photo shows **Different sizes** and the JSON shows **Contents unverified**. Choose **Start over** to change this option after adding real folders.
+
+- **Different sizes** means at least two copies at that path have different byte lengths. Keep all copies. The tool cannot tell which one to keep.
+- **Contents unverified** means equal lengths or insufficient data. An edited copy can have the same length as the original.
+- The counts-only export adds two path totals, `differentSizes` and `unknownSizes`. It omits individual sizes and paths.
 
 **Check first** flags a file with other possible JSONs (including in its own folder), or a JSON claimed by another media file. The saved `competing` total counts each flagged cross-folder pair once, even with both warnings. Unflagged pairs still need verification. Long, truncated names can hide matches.
 
@@ -55,6 +63,7 @@ Node.js 22 or later. Run from the extracted project folder.
 node cli.cjs "/path/to/Takeout"
 node cli.cjs --paths "/path/to/Takeout"
 node cli.cjs --parts "/path/to/part1" "/path/to/part2"
+node cli.cjs --parts --sizes "/path/to/part1" "/path/to/part2"
 node --test tests/*.test.cjs
 ```
 

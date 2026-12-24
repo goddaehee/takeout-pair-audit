@@ -3,7 +3,7 @@
   'use strict';
   const ext = /\.(?:avif|bmp|dng|gif|heic|heif|jpe?g|m4v|mkv|mov|mp4|avi|png|tiff?|webm|webp|3gp)$/i;
   const extra = '.supplemental-metadata';
-  const version = '0.3.0-rc.3';
+  const version = '0.3.0-rc.4';
   // Recognize whole edit markers only. Do not normalize the rest of the name.
   const editMarker = /-(?:edited|modifié|modifie\u0301|bearbeitet|edytowany|editado|ha editado|bewerkt|編集済み)(?=(?: ?\(\d+\))?$)/iu;
   const clipAt = 46; // UTF-16 code units before any moved copy number and .json;
@@ -144,7 +144,22 @@
     });
   }
 
-  function compareParts(groups) {
+  // Any two different observed lengths prove that at least two copies differ.
+  // Missing, invalid or equal lengths never establish that a copy is safe to remove.
+  function compareLengths(row, sizes) {
+    let first;
+    for (const root of row.roots) {
+      const value = sizes[root]?.get(row.path);
+      if (typeof value !== 'bigint' && !Number.isSafeInteger(value)) continue;
+      if (value < 0) continue;
+      const current = BigInt(value);
+      if (first !== undefined && current !== first) return 'different';
+      first = current;
+    }
+    return 'unknown';
+  }
+
+  function compareParts(groups, sizes) {
     const sources = new Map();
     let files = 0;
     groups.forEach((names, root) => {
@@ -159,6 +174,11 @@
       if (roots.size > 1) repeated.push({path, roots: [...roots]});
     }
     repeated.sort((a,b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+    if (sizes) {
+      for (const row of repeated) row.sizeStatus = compareLengths(row, sizes);
+      // Stable sort preserves the exact-path ordering within each group.
+      repeated.sort((a,b) => Number(b.sizeStatus === 'different') - Number(a.sizeStatus === 'different'));
+    }
     const risks = spellingRisks(sources);
     // Overlay names only to discover possible pairs. Never pick a copy or a winner.
     // Count claims before filtering so even a same-folder alternative is visible.
@@ -178,12 +198,19 @@
         across.push(pair);
       }
     }
-    return {version, parts: groups.length, files, repeated, risks, across};
+    const result = {version, parts: groups.length, files, repeated, risks, across};
+    if (sizes) result.sizeCheck = true;
+    return result;
   }
 
-  function partsSummary({version, parts, files, repeated, risks, across}) {
+  function partsSummary({version, parts, files, repeated, risks, across, sizeCheck}) {
     const competing = across.filter(pair => pair.shared || pair.alternatives).length;
-    return {version, parts, files, repeated: repeated.length, risks: risks.length, across: across.length, competing};
+    const totals = {version, parts, files, repeated: repeated.length, risks: risks.length, across: across.length, competing};
+    if (sizeCheck) {
+      totals.differentSizes = repeated.filter(row => row.sizeStatus === 'different').length;
+      totals.unknownSizes = repeated.length - totals.differentSizes;
+    }
+    return totals;
   }
   const api = {audit, summary, compareParts, partsSummary, kinds, version};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

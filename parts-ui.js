@@ -5,6 +5,9 @@
   const visible={repeated:pageSize,risks:pageSize,across:pageSize};
   let groups=[], demo=false, comparison=null, notice='';
 
+  const sizes=by('sizes');
+  sizes.checked=false;
+
   function activate(parts) {
     by('oneView').hidden=parts;
     by('parts').hidden=!parts;
@@ -42,6 +45,7 @@
             cell.append(node('small',v.roots.map(i=>'#'+(i+1)).join(' · ')),node('code',v.path));
           }
         }else if(key==='repeated'){
+          if(row.sizeStatus)cell.append(node('small',t[row.sizeStatus],row.sizeStatus==='different'?'conflict':'unverified'));
           cell.append(node('small',row.roots.map(i=>'#'+(i+1)).join(' · ')),node('code',row.path));
         }else{
           cell.append(node('small','#'+(row.from+1)+' → #'+(row.to+1)+' · '+t[row.rule]),
@@ -58,6 +62,15 @@
   function renderParts(){
     const t=words(), roots=by('roots');
     roots.replaceChildren();
+    sizes.disabled=groups.length>0 && !demo;
+    by('sizeHint').textContent=sizes.disabled?t.sizeLocked:t.sizeHint;
+    const totals=by('sizeTotals');
+    totals.hidden=!comparison?.sizeCheck;
+    totals.textContent='';
+    if(comparison?.sizeCheck){
+      const {differentSizes,unknownSizes}=PairAudit.partsSummary(comparison);
+      totals.textContent=t.different+' '+differentSizes+' · '+t.unknown+' '+unknownSizes;
+    }
     by('partQuery').placeholder=t.query;
     by('partQuery').setAttribute('aria-label',t.query);
     by('partDemo').hidden=groups.length>0;
@@ -94,7 +107,8 @@
 
   function refresh(){
     notice='';
-    comparison=groups.length>=2?PairAudit.compareParts(groups.map(g=>g.paths)):null;
+    const lengths=sizes.checked?groups.map(g=>g.lengths):undefined;
+    comparison=groups.length>=2?PairAudit.compareParts(groups.map(g=>g.paths),lengths):null;
     by('partQuery').value='';
     for(const key of sections)visible[key]=pageSize;
     renderParts();
@@ -106,6 +120,8 @@
   by('addPart').onclick=()=>by('partFolder').click();
   by('partFolder').onchange=e=>{
     const paths=[];
+    // Keep no File references in the default mode. Look up metadata only for repeats.
+    const files=sizes.checked?new Map():null;
     let name='';
     for(const file of e.target.files){
       const relative=file.webkitRelativePath;
@@ -119,24 +135,30 @@
         return;
       }
       name=root;
-      paths.push(relative.slice(slash+1));
+      const path=relative.slice(slash+1);
+      paths.push(path);
+      if(files)files.set(path,file);
     }
     e.target.value='';
     if(!paths.length){notice='emptyPart';renderParts();return;}
     // A real selection always starts a fresh comparison after the fictional demo.
     if(demo){groups=[];demo=false;}
-    groups.push({name,paths});
+    const lengths=files?{get(path){
+      try{return files.get(path)?.size;}catch{return undefined;}
+    }}:undefined;
+    groups.push({name,paths,lengths});
     refresh();
   };
+  sizes.onchange=refresh;
   by('partDemo').onclick=()=>{
     demo=true;
     groups=[
-      {name:'Takeout-001',paths:['Trip/Sea.jpg','Trip/Sea.jpg.json','Seoul/Spring(1).jpg','Seoul/Spring-edited(1).jpg','Trip/IMG.JPG']},
-      {name:'Takeout-002',paths:['Trip/Sea.jpg','Trip/Sea.jpg.json','Seoul/Spring.jpg.supplemental-metadata(1).json','Trip/img.jpg']}
+      {name:'Takeout-001',lengths:new Map([['Trip/Sea.jpg',120],['Trip/Sea.jpg.json',44]]),paths:['Trip/Sea.jpg','Trip/Sea.jpg.json','Seoul/Spring(1).jpg','Seoul/Spring-edited(1).jpg','Trip/IMG.JPG']},
+      {name:'Takeout-002',lengths:new Map([['Trip/Sea.jpg',135],['Trip/Sea.jpg.json',44]]),paths:['Trip/Sea.jpg','Trip/Sea.jpg.json','Seoul/Spring.jpg.supplemental-metadata(1).json','Trip/img.jpg']}
     ];
     refresh();
   };
-  by('clearParts').onclick=()=>{groups=[];demo=false;refresh();by('addPart').focus();};
+  by('clearParts').onclick=()=>{groups=[];demo=false;sizes.checked=false;refresh();by('addPart').focus();};
   by('partSave').onclick=()=>{if(comparison)saveCounts(PairAudit.partsSummary(comparison));};
   by('riskJump').onclick=()=>{
     by('partQuery').value='';

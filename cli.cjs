@@ -48,19 +48,41 @@ async function enumerate(root) {
   return names;
 }
 
+async function repeatedSizes(roots, groups) {
+  const seen = new Set(), repeated = new Set();
+  for (const names of groups) {
+    for (const name of names) {
+      if (seen.has(name)) repeated.add(name);
+      else seen.add(name);
+    }
+  }
+  const sizes = roots.map(() => new Map());
+  for (const [index, names] of groups.entries()) {
+    for (const name of names) {
+      if (!repeated.has(name)) continue;
+      // A missing or replaced file must not turn into a zero-byte measurement.
+      const stat = await fs.lstat(path.join(roots[index], name), {bigint:true}).catch(() => null);
+      if (stat?.isFile()) sizes[index].set(name, stat.size);
+    }
+  }
+  return sizes;
+}
+
 async function main(args) {
   if (args.includes('--help')) {
-    console.log('node cli.cjs [--paths] <extracted-folder>\nnode cli.cjs --parts [--paths] <folder1> <folder2> [...]\nDefault output contains totals only. --paths includes private relative names. Part indexes start at 0.');
+    console.log('node cli.cjs [--paths] <extracted-folder>\nnode cli.cjs --parts [--sizes] [--paths] <folder1> <folder2> [...]\nDefault output contains totals only. --paths includes private relative names. Part indexes start at 0.\n--sizes checks size metadata for repeated paths only. Equal or unavailable sizes cannot confirm identical contents.');
     return;
   }
-  const full = args.includes('--paths'), parts = args.includes('--parts');
-  const dirs = args.filter(arg => arg !== '--paths' && arg !== '--parts');
+  const full = args.includes('--paths'), parts = args.includes('--parts'), sizes = args.includes('--sizes');
+  if (sizes && !parts) throw new UsageError('Use --sizes with --parts and two or more folders.');
+  const dirs = args.filter(arg => arg !== '--paths' && arg !== '--parts' && arg !== '--sizes');
   if (dirs.some(dir => !dir || dir.startsWith('--')) || (parts ? dirs.length < 2 : dirs.length !== 1)) {
     throw new UsageError('Specify one extracted folder or use --parts with two or more folders. Use --help for usage.');
   }
-  const groups = [];
-  for (const root of await checkedRoots(dirs)) groups.push(await enumerate(root));
-  const result = parts ? compareParts(groups) : audit(groups[0]);
+  const groups = [], roots = await checkedRoots(dirs);
+  for (const root of roots) groups.push(await enumerate(root));
+  const measurements = sizes ? await repeatedSizes(roots, groups) : undefined;
+  const result = parts ? compareParts(groups, measurements) : audit(groups[0]);
   const summarize = parts ? partsSummary : summary;
   console.log(JSON.stringify(full ? result : summarize(result), null, 2));
 }

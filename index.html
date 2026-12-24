@@ -45,6 +45,7 @@ button:disabled{opacity:.55;cursor:default}
 #roots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin:18px 0}
 .root{display:flex;align-items:center;gap:12px;min-width:0;background:white;border:1px solid #ced9d6;border-radius:14px;padding:12px}
 #list bdi,#list code,.root bdi{white-space:pre-wrap;overflow-wrap:anywhere}
+.entry .unverified{display:block;margin-top:5px;font-weight:650}
 .entry .conflict{display:block;color:#8c3813;font-weight:650;margin-top:5px}
 .root div{flex:1;min-width:0}.root bdi{display:block;font-weight:650;overflow-wrap:anywhere}
 .root button{padding:5px 10px;font-size:13px}
@@ -52,6 +53,10 @@ button:disabled{opacity:.55;cursor:default}
 #partStatus{font-weight:600;margin:16px 0}
 #riskJump{display:block;color:#90401b;font-weight:650;margin:0 0 14px;text-underline-offset:3px}
 #riskJump[hidden]{display:none}
+#sizeOption{display:flex;align-items:center;gap:9px;font-weight:600;cursor:pointer}
+#sizes{width:18px;height:18px;margin:0;accent-color:#096356;flex:none}
+#sizeHint{display:block;margin:4px 0 12px 27px;line-height:1.5}
+#sizeTotals{background:#fff0d8;border-radius:12px;padding:11px 14px;color:#73390d;margin:0 0 12px}
 #partQuery{width:min(100%,420px)}
 #parts .resultbox{border-radius:17px;border:1px solid #ced9d6;padding:17px 20px;margin:16px 0;background:white;overflow-wrap:anywhere}
 .resultbox h2{font-size:19px;margin:0}.resultbox p{font-size:14px}
@@ -92,9 +97,11 @@ button:disabled{opacity:.55;cursor:default}
 <details><summary data-i="help"></summary><p data-i="steps"></p><p data-i="limits"></p></details>
 </div>
 <section id="parts" hidden>
-<div class="tag" data-i="tag"></div>
+<div class="tag" data-i="partTag"></div>
 <h1 data-i="partTitle"></h1>
 <p data-i="partLead"></p>
+<label id="sizeOption"><input type="checkbox" id="sizes" autocomplete="off" aria-describedby="sizeHint"><span data-i="sizeLabel"></span></label>
+<small id="sizeHint"></small>
 <div class="actions">
 <button id="addPart" class="primary" data-i="addPart"></button>
 <button id="partDemo" data-i="demo"></button>
@@ -105,6 +112,7 @@ button:disabled{opacity:.55;cursor:default}
 <div id="roots"></div>
 <div class="line"><div id="partStatus" role="status"></div><button id="partSave" data-i="save" hidden></button></div>
 <div id="partReport" hidden>
+<div id="sizeTotals" role="status" hidden></div>
 <a href="#risks" id="riskJump" hidden></a>
 <input type="search" id="partQuery" autocomplete="off">
 <article class="resultbox" id="repeated"><h2></h2><p data-i="repeatExplain"></p><div></div><button data-i="more"></button></article>
@@ -114,5 +122,5 @@ button:disabled{opacity:.55;cursor:default}
 <p id="partGuide" data-i="partGuide"></p>
 <details><summary data-i="help"></summary><p data-i="partLimits"></p></details>
 </section>
-<footer><span data-i="local"></span><span>v0.3.0-rc.3 · MIT · goddaehee</span></footer>
+<footer><span data-i="local"></span><span>v0.3.0-rc.4 · MIT · goddaehee</span></footer>
 </main><script src="audit.js"></script><script src="ui.js"></script><script src="parts-ui.js"></script></body></html>
