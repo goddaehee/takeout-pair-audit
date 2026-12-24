@@ -15,12 +15,12 @@ test('repeated paths exclude either endpoint, including repeated non-media files
   ];
   const result = compareParts(groups);
   assert.deepEqual(result, {
-    version:'0.3.0-rc.2', parts:3, files:10,
+    version:'0.3.0-rc.3', parts:3, files:10,
     repeated:[
       {path:'p.jpg',roots:[0,2]},
       {path:'q.jpg.json',roots:[0,2]},
       {path:'z.txt',roots:[0,1,2]}
-    ], across:[]
+    ], risks:[], across:[]
   });
   assert.deepEqual(compareParts(groups.map(names=>[...names].reverse())),result);
 });
@@ -44,7 +44,7 @@ test('exact relative spelling and root order survive empty groups, summary only 
   const result = compareParts([[],['D/é.jpg','d/é.jpg','d/e\u0301.jpg'],['D/é.jpg.json']]);
   assert.deepEqual(result.across,[{photo:'D/é.jpg',from:1,json:'D/é.jpg.json',to:2,rule:'direct'}]);
   result.hidden = 'secret';
-  assert.deepEqual(partsSummary(result),{version:'0.3.0-rc.2',parts:3,files:4,repeated:0,across:1,competing:0});
+  assert.deepEqual(partsSummary(result),{version:'0.3.0-rc.3',parts:3,files:4,repeated:0,risks:1,across:1,competing:0});
 });
 
 function folders(t) {
@@ -66,7 +66,7 @@ test('CLI parts accepts prefix siblings, ignores symlinks and prints only relati
   if (process.platform !== 'win32') fs.symlinkSync(b,path.join(a,'link'));
   const counts = cli('--parts',a,b);
   assert.equal(counts.status,0,counts.stderr);
-  assert.deepEqual(JSON.parse(counts.stdout),{version:'0.3.0-rc.2',parts:2,files:4,repeated:1,across:1,competing:0});
+  assert.deepEqual(JSON.parse(counts.stdout),{version:'0.3.0-rc.3',parts:2,files:4,repeated:1,risks:0,across:1,competing:0});
   const full = cli('--parts','--paths',a,b);
   assert.equal(full.status,0,full.stderr);
   assert.doesNotMatch(full.stdout,/private/);
@@ -108,4 +108,51 @@ test('repeating a media path does not hide its claim on another pair', () => {
   const result = compareParts([['A.jpg','A-edited.jpg'],['A.jpg','A.jpg.json']]);
   assert.deepEqual(result.across.map(p=>[p.photo,p.shared,!!p.alternatives]), [['A-edited.jpg',true,false]]);
   assert.equal(partsSummary(result).competing, 1);
+});
+
+test('case-only risk does not turn a different album into a JSON candidate', () => {
+  const result = compareParts([['Trip/IMG.JPG'],['trip/img.jpg','trip/IMG.JPG.json']]);
+  assert.deepEqual(result.repeated, []);
+  assert.deepEqual(result.across, []);
+  assert.deepEqual(result.risks, [{casing:true,unicode:false,variants:[
+    {path:'Trip/IMG.JPG',roots:[0]}, {path:'trip/img.jpg',roots:[1]}
+  ]}]);
+});
+
+test('Hangul variants remain distinct but get one warning with no private names in totals', () => {
+  const original = '개인/봄.jpg', variant = original.normalize('NFD');
+  const result = compareParts([[original], [variant], [original]]);
+  assert.deepEqual(result.repeated, [{path:original,roots:[0,2]}]);
+  assert.equal(result.risks[0].unicode, true);
+  assert.equal(result.risks[0].casing, false);
+  assert.deepEqual(result.risks[0].variants.find(v=>v.path===original).roots,[0,2]);
+  assert.deepEqual(partsSummary(result),{version:result.version,parts:3,files:3,repeated:1,risks:1,across:0,competing:0});
+});
+
+test('group all spellings, count once, and keep exact matches and original inputs', () => {
+  const parts=[['A.jpg','a.JPG','A.JPG'],['A.jpg.json','A.jpg1','B/a.jpg']];
+  const result=compareParts(parts);
+  assert.equal(result.risks.length,1);
+  assert.equal(result.risks[0].variants.length,3);
+  assert.equal(result.across.length,1);
+  assert.equal(result.across[0].photo,'A.jpg');
+  assert.deepEqual(compareParts(parts.map(p=>[...p].reverse())),result);
+  assert.equal(parts[0][0],'A.jpg');
+});
+
+test('different album, spaces, accents, compatibility characters and numbers remain separate', () => {
+  const result=compareParts([['A/P.jpg','fi.jpg','F  1','봄.jpg','e.jpg','IMG1.jpg'],['B/P.jpg','ﬁ.jpg','F 1','봄.jpg','é.jpg','IMG2.jpg']]);
+  assert.deepEqual(result.risks,[]);
+  assert.equal(result.repeated.length,1);
+});
+
+test('CLI reports risk counts without exposing private names', t => {
+  const {a,b}=folders(t);
+  fs.writeFileSync(path.join(a,'secret.JPG'),'abc');
+  fs.writeFileSync(path.join(b,'Secret.jpg'),'abcd');
+  const {status,stdout,stderr}=cli('--parts',a,b);
+  assert.equal(status,0,stderr);
+  assert.doesNotMatch(stdout,/secret/i);
+  assert.equal(JSON.parse(stdout).risks,1);
+  assert.equal(JSON.parse(stdout).repeated,0);
 });

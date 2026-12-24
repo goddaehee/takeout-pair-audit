@@ -3,7 +3,7 @@
   'use strict';
   const ext = /\.(?:avif|bmp|dng|gif|heic|heif|jpe?g|m4v|mkv|mov|mp4|avi|png|tiff?|webm|webp|3gp)$/i;
   const extra = '.supplemental-metadata';
-  const version = '0.3.0-rc.2';
+  const version = '0.3.0-rc.3';
   // Recognize whole edit markers only. Do not normalize the rest of the name.
   const editMarker = /-(?:edited|modifié|modifie\u0301|bearbeitet|edytowany|editado|ha editado|bewerkt|編集済み)(?=(?: ?\(\d+\))?$)/iu;
   const clipAt = 46; // UTF-16 code units before any moved copy number and .json;
@@ -122,6 +122,28 @@
   function summary({version, total, counts}) {
     return {version, total, counts: Object.fromEntries(kinds.map(k => [k, counts[k]]))};
   }
+  // Destination volumes can collapse spellings that the source preserves.
+  // This is an advisory check only. Never feed folded paths to the matcher.
+  function spellingRisks(sources) {
+    const first = new Map(), groups = new Map();
+    for (const path of sources.keys()) {
+      const key = path.normalize('NFC').toLowerCase().normalize('NFC');
+      if (!first.has(key)) {
+        first.set(key, path);
+        continue;
+      }
+      if (!groups.has(key)) groups.set(key, [first.get(key)]);
+      groups.get(key).push(path);
+    }
+    return [...groups.keys()].sort().map(key => {
+      const paths = groups.get(key).sort();
+      const unicode = paths.some(path => path !== path.normalize('NFC'));
+      const baseline = paths[0].normalize('NFC');
+      const casing = paths.some(path => path.normalize('NFC') !== baseline);
+      return {unicode, casing, variants: paths.map(path => ({path, roots: [...sources.get(path)]}))};
+    });
+  }
+
   function compareParts(groups) {
     const sources = new Map();
     let files = 0;
@@ -137,6 +159,7 @@
       if (roots.size > 1) repeated.push({path, roots: [...roots]});
     }
     repeated.sort((a,b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+    const risks = spellingRisks(sources);
     // Overlay names only to discover possible pairs. Never pick a copy or a winner.
     // Count claims before filtering so even a same-folder alternative is visible.
     const claims = new Map();
@@ -155,12 +178,12 @@
         across.push(pair);
       }
     }
-    return {version, parts: groups.length, files, repeated, across};
+    return {version, parts: groups.length, files, repeated, risks, across};
   }
 
-  function partsSummary({version, parts, files, repeated, across}) {
+  function partsSummary({version, parts, files, repeated, risks, across}) {
     const competing = across.filter(pair => pair.shared || pair.alternatives).length;
-    return {version, parts, files, repeated: repeated.length, across: across.length, competing};
+    return {version, parts, files, repeated: repeated.length, risks: risks.length, across: across.length, competing};
   }
   const api = {audit, summary, compareParts, partsSummary, kinds, version};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

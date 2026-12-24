@@ -1,8 +1,8 @@
 'use strict';
 (() => {
   const pageSize=24;
-  const sections=['repeated','across'];
-  const visible={repeated:pageSize,across:pageSize};
+  const sections=['repeated','risks','across'];
+  const visible={repeated:pageSize,risks:pageSize,across:pageSize};
   let groups=[], demo=false, comparison=null, notice='';
 
   function activate(parts) {
@@ -18,20 +18,30 @@
   }
 
   function renderRows(){
-    const query=by('partQuery').value.toLowerCase(), t=words();
+    const fold=value=>value.normalize('NFC').toLowerCase().normalize('NFC');
+    const query=fold(by('partQuery').value), t=words();
     for(const key of sections){
       const box=by(key), list=box.querySelector('div'), more=box.querySelector('button');
       list.replaceChildren();
       if(!comparison)continue;
       const rows=comparison[key];
-      const selected=query?rows.filter(row=>key==='repeated'
-        ?row.path.toLowerCase().includes(query)
-        :row.photo.toLowerCase().includes(query)||row.json.toLowerCase().includes(query)):rows;
+      if(key==='risks')box.hidden=!rows.length;
+      const selected=query?rows.filter(row=>{
+        if(key==='risks')return row.variants.some(v=>fold(v.path).includes(query));
+        if(key==='repeated')return fold(row.path).includes(query);
+        return fold(row.photo).includes(query)||fold(row.json).includes(query);
+      }):rows;
       box.querySelector('h2').textContent=t[key]+' · '+selected.length+(query?' / '+rows.length:'');
       if(!selected.length) list.append(node('small',query?t.none:t.noHits));
       for(const row of selected.slice(0,visible[key])){
         const cell=node('div','','entry');
-        if(key==='repeated'){
+        if(key==='risks'){
+          const reason=[row.casing && t.casing,row.unicode && t.unicode].filter(Boolean);
+          cell.append(node('small',reason.join(' · '),'conflict'));
+          for(const v of row.variants){
+            cell.append(node('small',v.roots.map(i=>'#'+(i+1)).join(' · ')),node('code',v.path));
+          }
+        }else if(key==='repeated'){
           cell.append(node('small',row.roots.map(i=>'#'+(i+1)).join(' · ')),node('code',row.path));
         }else{
           cell.append(node('small','#'+(row.from+1)+' → #'+(row.to+1)+' · '+t[row.rule]),
@@ -54,6 +64,9 @@
     by('clearParts').hidden=groups.length===0;
     by('partSave').hidden=!comparison;
     by('partReport').hidden=!comparison;
+    const riskCount=comparison?.risks.length||0;
+    by('riskJump').hidden=!riskCount;
+    by('riskJump').textContent=riskCount?t.risks+' · '+riskCount+' ↓':'';
     if(!('webkitdirectory' in by('partFolder'))){
       by('addPart').disabled=true;
       by('addPart').textContent=t.unsupported;
@@ -83,7 +96,7 @@
     notice='';
     comparison=groups.length>=2?PairAudit.compareParts(groups.map(g=>g.paths)):null;
     by('partQuery').value='';
-    visible.repeated=visible.across=pageSize;
+    for(const key of sections)visible[key]=pageSize;
     renderParts();
   }
 
@@ -118,14 +131,18 @@
   by('partDemo').onclick=()=>{
     demo=true;
     groups=[
-      {name:'Takeout-001',paths:['Trip/Sea.jpg','Trip/Sea.jpg.json','Seoul/Spring(1).jpg','Seoul/Spring-edited(1).jpg']},
-      {name:'Takeout-002',paths:['Trip/Sea.jpg','Trip/Sea.jpg.json','Seoul/Spring.jpg.supplemental-metadata(1).json']}
+      {name:'Takeout-001',paths:['Trip/Sea.jpg','Trip/Sea.jpg.json','Seoul/Spring(1).jpg','Seoul/Spring-edited(1).jpg','Trip/IMG.JPG']},
+      {name:'Takeout-002',paths:['Trip/Sea.jpg','Trip/Sea.jpg.json','Seoul/Spring.jpg.supplemental-metadata(1).json','Trip/img.jpg']}
     ];
     refresh();
   };
   by('clearParts').onclick=()=>{groups=[];demo=false;refresh();by('addPart').focus();};
   by('partSave').onclick=()=>{if(comparison)saveCounts(PairAudit.partsSummary(comparison));};
-  by('partQuery').oninput=()=>{visible.repeated=visible.across=pageSize;renderRows();};
+  by('riskJump').onclick=()=>{
+    by('partQuery').value='';
+    renderRows();
+  };
+  by('partQuery').oninput=()=>{for(const key of sections)visible[key]=pageSize;renderRows();};
   for(const key of sections){
     by(key).querySelector('button').onclick=()=>{visible[key]+=pageSize;renderRows();};
   }

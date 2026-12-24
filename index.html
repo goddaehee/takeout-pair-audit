@@ -50,10 +50,12 @@ button:disabled{opacity:.55;cursor:default}
 .root button{padding:5px 10px;font-size:13px}
 .badge{font:700 15px ui-monospace,monospace;background:#e6efe8;color:#18554b;border-radius:50%;min-width:34px;text-align:center;line-height:34px}
 #partStatus{font-weight:600;margin:16px 0}
+#riskJump{display:block;color:#90401b;font-weight:650;margin:0 0 14px;text-underline-offset:3px}
+#riskJump[hidden]{display:none}
 #partQuery{width:min(100%,420px)}
 #parts .resultbox{border-radius:17px;border:1px solid #ced9d6;padding:17px 20px;margin:16px 0;background:white;overflow-wrap:anywhere}
 .resultbox h2{font-size:19px;margin:0}.resultbox p{font-size:14px}
-#repeated h2{color:#9a431e}#across h2{color:#096356}
+#risks h2,#repeated h2{color:#9a431e}#across h2{color:#096356}
 .entry{padding:10px 0;border-top:1px solid #d7ddd9}.entry code{display:block;white-space:pre-wrap;unicode-bidi:plaintext}
 #parts .resultbox button{font-size:14px;padding:6px 12px}
 #partGuide{background:#e4eee8;color:#20544d;padding:13px 15px;border-radius:12px}
@@ -103,12 +105,14 @@ button:disabled{opacity:.55;cursor:default}
 <div id="roots"></div>
 <div class="line"><div id="partStatus" role="status"></div><button id="partSave" data-i="save" hidden></button></div>
 <div id="partReport" hidden>
+<a href="#risks" id="riskJump" hidden></a>
 <input type="search" id="partQuery" autocomplete="off">
 <article class="resultbox" id="repeated"><h2></h2><p data-i="repeatExplain"></p><div></div><button data-i="more"></button></article>
+<article class="resultbox" id="risks" hidden><h2></h2><p data-i="risksExplain"></p><div></div><button data-i="more"></button></article>
 <article class="resultbox" id="across"><h2></h2><p data-i="acrossExplain"></p><div></div><button data-i="more"></button></article>
 </div>
 <p id="partGuide" data-i="partGuide"></p>
 <details><summary data-i="help"></summary><p data-i="partLimits"></p></details>
 </section>
-<footer><span data-i="local"></span><span>v0.3.0-rc.2 · MIT · goddaehee</span></footer>
+<footer><span data-i="local"></span><span>v0.3.0-rc.3 · MIT · goddaehee</span></footer>
 </main><script src="audit.js"></script><script src="ui.js"></script><script src="parts-ui.js"></script></body></html>

@@ -6,9 +6,9 @@ Check a Google Photos Takeout folder for files that might pick up someone else's
 
 For example, a tool that removes `-edited` from a whole path might use `Trip/IMG.jpg.json` for `Trip-edited/IMG.jpg`. This tool shows the other folder as a risk and excludes it from the candidates.
 
-## Compare archive parts · v0.3.0-rc.2 local preview
+## Compare archive parts · v0.3.0-rc.3 local preview
 
-Open **index.html** from this ZIP on desktop. Select **Compare archive parts → Try a sample**. Among seven fictional files, two paths repeat. The original photo and its edit both point to one JSON in another folder. Both rows show **Check first**.
+Open **index.html** from this ZIP on desktop. Select **Compare archive parts → Try a sample**. Among nine fictional files, two paths repeat. IMG.JPG and img.jpg might collide on the destination drive. The original photo and its edit both point to one JSON in another folder. Both rows show **Check first**.
 
 1. Keep the ZIPs and extract each into its own empty folder. Use **Add a folder** for each one. Pick the same depth, for example the parent of Takeout in every part. A real selection replaces the sample.
 2. **Repeated paths** counts exact relative names present in multiple folders. The files may differ. **Possible matches across folders** counts media and JSON combinations in different folders. A path repeated across parts is excluded from either end of a pair.
@@ -16,7 +16,7 @@ Open **index.html** from this ZIP on desktop. Select **Compare archive parts →
 
 **Check first** flags a file with other possible JSONs (including in its own folder), or a JSON claimed by another media file. The saved `competing` total counts each flagged cross-folder pair once, even with both warnings. Unflagged pairs still need verification. Long, truncated names can hide matches.
 
-Case and Unicode spellings matter. Empty folders and file-versus-directory collisions are outside this check. Never delete or overwrite originals based on these results.
+**Names that may collide** groups distinct relative paths across the selection, including within a single archive, using Unicode NFC, lowercase, then NFC again. The saved `risks` count is the number of groups. This advisory check cannot simulate every filesystem. Exact matches and JSON candidates still use the original spellings. Empty folders and file-versus-directory collisions are outside this check. Never delete or overwrite originals based on these results.
 
 ![Sample split results](docs/parts.png)
 
