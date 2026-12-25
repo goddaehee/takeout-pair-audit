@@ -108,7 +108,8 @@
   function refresh(){
     notice='';
     const lengths=sizes.checked?groups.map(g=>g.lengths):undefined;
-    comparison=groups.length>=2?PairAudit.compareParts(groups.map(g=>g.paths),lengths):null;
+    comparison=groups.length>=2?PairAudit.compareParts(groups.map(g=>g.paths),lengths,groups.map(g=>g.name)):null;
+    by('depthWarning').hidden=!comparison?.possibleDepthMismatch;
     by('partQuery').value='';
     for(const key of sections)visible[key]=pageSize;
     renderParts();

@@ -6,7 +6,9 @@ Check a Google Photos Takeout folder for files that might pick up someone else's
 
 For example, a tool that removes `-edited` from a whole path might use `Trip/IMG.jpg.json` for `Trip-edited/IMG.jpg`. This tool shows the other folder as a risk and excludes it from the candidates.
 
-## Compare archive parts · v0.3.0-rc.4 local preview
+## Compare archive parts · v0.3.0-rc.5 local preview
+
+If you mix an outer folder with a nested folder, repeated paths can disappear from the results. Reselect each folder with `Takeout` directly inside. A warning and `possibleDepthMismatch: true` appear only when the directory names suggest a mismatch. The tool never rewrites paths. Renamed folders or different album names may hide a mismatch.
 
 Open **index.html** from this ZIP on desktop. Select **Compare archive parts → Try a sample**. Among nine fictional files, two paths repeat. IMG.JPG and img.jpg might collide on the destination drive. The original photo and its edit both point to one JSON in another folder. Both rows show **Check first**.
 

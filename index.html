@@ -32,7 +32,7 @@ code{font:14px/1.65 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
 #tools{display:flex;gap:10px;flex-wrap:wrap}input[type=search]{width:min(100%,360px);cursor:text}
 #status{margin:14px 0;font-size:14px}details{border:1px solid #d6deda;border-radius:12px;background:white;margin:10px auto;padding:14px 16px;overflow-wrap:anywhere}
 summary{cursor:pointer;font-weight:600}summary span{display:inline-block;padding:3px 9px;margin-right:10px;font-size:13px;border-radius:7px}
-details p{margin:10px 0;font-size:15px}details code{display:block}#pager{margin:18px 0}#warning{color:#8a4318;max-width:none;background:#fff0d8;border-radius:12px;padding:13px 16px}footer{border-bottom:0;border-top:1px solid #cbd6d6;margin:30px auto}
+details p{margin:10px 0;font-size:15px}details code{display:block}#pager{margin:18px 0}#warning,#depthWarning{color:#8a4318;max-width:none;background:#fff0d8;border-radius:12px;padding:13px 16px}footer{border-bottom:0;border-top:1px solid #cbd6d6;margin:30px auto}
 @media(max-width:680px){.pair{grid-template-columns:1fr;gap:4px}.pair i{display:none}.example{padding:21px}#start{margin-top:40px}#stats{grid-template-columns:1fr 1fr}#stats button{padding:9px 12px}#stats b{display:inline;font-size:17px;margin-right:8px}header strong{font-size:17px}#start>p{font-size:16px}body{overflow-wrap:anywhere}}
 button:disabled{opacity:.55;cursor:default}
 #switch{display:flex;gap:4px;background:#e7ece6;padding:5px;border-radius:15px;margin:23px auto 0;width:fit-content;max-width:100%}
@@ -110,6 +110,7 @@ button:disabled{opacity:.55;cursor:default}
 <input type="file" id="partFolder" webkitdirectory hidden>
 <small data-i="partNote"></small>
 <div id="roots"></div>
+<p id="depthWarning" data-i="depthWarning" role="alert" hidden></p>
 <div class="line"><div id="partStatus" role="status"></div><button id="partSave" data-i="save" hidden></button></div>
 <div id="partReport" hidden>
 <div id="sizeTotals" role="status" hidden></div>
@@ -122,5 +123,5 @@ button:disabled{opacity:.55;cursor:default}
 <p id="partGuide" data-i="partGuide"></p>
 <details><summary data-i="help"></summary><p data-i="partLimits"></p></details>
 </section>
-<footer><span data-i="local"></span><span>v0.3.0-rc.4 · MIT · goddaehee</span></footer>
+<footer><span data-i="local"></span><span>v0.3.0-rc.5 · MIT · goddaehee</span></footer>
 </main><script src="audit.js"></script><script src="ui.js"></script><script src="parts-ui.js"></script></body></html>

@@ -3,7 +3,7 @@
   'use strict';
   const ext = /\.(?:avif|bmp|dng|gif|heic|heif|jpe?g|m4v|mkv|mov|mp4|avi|png|tiff?|webm|webp|3gp)$/i;
   const extra = '.supplemental-metadata';
-  const version = '0.3.0-rc.4';
+  const version = '0.3.0-rc.5';
   // Recognize whole edit markers only. Do not normalize the rest of the name.
   const editMarker = /-(?:edited|modifié|modifie\u0301|bearbeitet|edytowany|editado|ha editado|bewerkt|編集済み)(?=(?: ?\(\d+\))?$)/iu;
   const clipAt = 46; // UTF-16 code units before any moved copy number and .json;
@@ -159,7 +159,35 @@
     return 'unknown';
   }
 
-  function compareParts(groups, sizes) {
+  // Hint only. Never align roots automatically or change the exact-path results.
+  function mixedDepth(groups, rootNames) {
+    if (!rootNames || groups.length < 2) return false;
+    const outer = new Set(), inner = new Set();
+    const anchored = new Set(), direct = new Set();
+    groups.forEach((paths, i) => {
+      const root = rootNames[i];
+      if (!root) return;
+      const parent = paths.some(name => name.startsWith('Takeout/'));
+      for (const name of paths) {
+        if (!parent && root !== 'Takeout') {
+          direct.add(root + '/' + name.split('/', 1)[0]);
+          continue;
+        }
+        if (parent && !name.startsWith('Takeout/')) continue;
+        const path = parent ? name.slice('Takeout/'.length) : name;
+        // Match the service and first child without assuming a UI language.
+        const [service, child] = path.split('/', 2);
+        if (!child) continue;
+        (parent ? outer : inner).add(service);
+        anchored.add(service + '/' + child);
+      }
+    });
+    for (const service of outer) if (inner.has(service)) return true;
+    for (const key of direct) if (anchored.has(key)) return true;
+    return false;
+  }
+
+  function compareParts(groups, sizes, rootNames) {
     const sources = new Map();
     let files = 0;
     groups.forEach((names, root) => {
@@ -199,13 +227,15 @@
       }
     }
     const result = {version, parts: groups.length, files, repeated, risks, across};
+    if (mixedDepth(groups, rootNames)) result.possibleDepthMismatch = true;
     if (sizes) result.sizeCheck = true;
     return result;
   }
 
-  function partsSummary({version, parts, files, repeated, risks, across, sizeCheck}) {
+  function partsSummary({version, parts, files, repeated, risks, across, sizeCheck, possibleDepthMismatch}) {
     const competing = across.filter(pair => pair.shared || pair.alternatives).length;
     const totals = {version, parts, files, repeated: repeated.length, risks: risks.length, across: across.length, competing};
+    if (possibleDepthMismatch) totals.possibleDepthMismatch = true;
     if (sizeCheck) {
       totals.differentSizes = repeated.filter(row => row.sizeStatus === 'different').length;
       totals.unknownSizes = repeated.length - totals.differentSizes;

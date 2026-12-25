@@ -82,7 +82,7 @@ async function main(args) {
   const groups = [], roots = await checkedRoots(dirs);
   for (const root of roots) groups.push(await enumerate(root));
   const measurements = sizes ? await repeatedSizes(roots, groups) : undefined;
-  const result = parts ? compareParts(groups, measurements) : audit(groups[0]);
+  const result = parts ? compareParts(groups, measurements, roots.map(root => path.basename(root))) : audit(groups[0]);
   const summarize = parts ? partsSummary : summary;
   console.log(JSON.stringify(full ? result : summarize(result), null, 2));
 }
