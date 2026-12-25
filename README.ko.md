@@ -1,20 +1,22 @@
 # Google 포토 내보내기 파일 연결 점검
 
-[가상 파일로 체험하기](https://goddaehee.github.io/takeout-pair-audit/) · [v0.2.0 ZIP 다운로드](https://github.com/goddaehee/takeout-pair-audit/releases/download/v0.2.0/takeout-pair-audit-v0.2.0.zip) · [사용 경험 남기기](https://github.com/goddaehee/takeout-pair-audit/issues/1) · [English](README.md)
+[가상 ZIP 두 개로 검사 체험하기](https://goddaehee.github.io/takeout-pair-audit/zip.html?lang=ko) · [한 폴더용 정식판 v0.2.0](https://github.com/goddaehee/takeout-pair-audit/releases/download/v0.2.0/takeout-pair-audit-v0.2.0.zip) · [사용 경험 남기기](https://github.com/goddaehee/takeout-pair-audit/issues/1) · [English](README.md)
+
+## Google 포토 ZIP을 풀기 전 검사하기
+
+[PC용 사전판 앱 받기 · rc.6](https://github.com/goddaehee/takeout-pair-audit/releases/download/v0.3.0-rc.6/takeout-pair-audit-v0.3.0-rc.6.zip) · [가상 폴더로 웹 체험하기](https://goddaehee.github.io/takeout-pair-audit/parts.html?lang=ko)
+
+한 ZIP 안에 같은 경로가 두 번 보이면 일괄 압축 해제를 멈추세요. ZIP별로 폴더를 나눠도 사본이 덮어써질 수 있어요.
+
+1. **앱 ZIP만** 풀고 **index.html → ZIP 검사**를 여세요. 사진 없이 체험하려면 **이름만 같은 예시**를 누르세요. 같은 이름의 사진과 JSON이 서로 다른 묶음에 있으면 연결을 보류합니다.
+2. **ZIP 선택**에서 같은 내보내기로 받은 Google 포토 ZIP을 풀지 않고 한 번에 고르세요. 앱이 기기 안에서 ZIP 끝부분과 목록을 읽습니다. 원본은 모두 보관하세요.
+3. 이미 ZIP마다 따로 풀어 두었다면 **분할 폴더 비교**에서 각 폴더를 하나씩 추가하세요. 바로 아래에 **Takeout**이 보이는 폴더를 고르세요.
+
+[공개 피드백](https://github.com/goddaehee/takeout-pair-audit/issues/1)에는 예시만 체험했다면 **A**, 내 파일로 결과를 확인했다면 **C**로 답할 수 있어요. 내 ZIP 두 개 이상을 함께 검사했다면 **C · ZIP 2+**, 압축을 푼 폴더끼리 비교했다면 **C · 분할 비교**도 가능합니다. 사진·경로·캡처·JSON은 올리지 마세요.
+
+## 정식판으로 한 폴더 검사하기
 
 사진의 날짜와 위치를 다시 입히기 전에, 다른 앨범에 있는 동명의 JSON이나 여러 사진이 동시에 가리키는 JSON을 찾아봅니다. 정식판에서는 사진·동영상과 JSON의 **이름과 상대 경로만** 살펴봅니다. 파일을 열어 내용을 읽거나 외부로 보내거나 원본을 바꾸지 않습니다.
-
-## ZIP을 여러 개 받았다면
-
-[가상 파일로 분할 비교 체험하기](https://goddaehee.github.io/takeout-pair-audit/parts.html?lang=ko) · [사전판 v0.3.0-rc.4 받기](https://github.com/goddaehee/takeout-pair-audit/releases/tag/v0.3.0-rc.4)
-
-웹 체험판은 가상 파일만 사용합니다. 내 폴더를 검사하려면 PC에서 사전판 ZIP을 풀고 **index.html → 분할 폴더 비교**를 선택하세요. Takeout ZIP은 각각 다른 폴더에 풀고, 각 폴더 바로 아래에 **Takeout**이 보이도록 한 번에 하나씩 추가하세요.
-
-원본 ZIP과 사본은 모두 보관하세요. 크기 비교를 켜면 같은 경로에서 크기가 다른 파일을 찾을 수 있습니다. 크기가 같아도 내용은 다를 수 있습니다.
-
-실제 폴더를 비교했다면 [공개 피드백](https://github.com/goddaehee/takeout-pair-audit/issues/1)에 **C · 분할 비교**라고만 남겨도 됩니다. 사진, 경로, 화면 캡처나 보고서는 올리지 마세요.
-
-## 사용 순서
 
 아래는 정식판에서 한 폴더를 검사하는 방법입니다.
 

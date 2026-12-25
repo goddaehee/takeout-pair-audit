@@ -1,22 +1,24 @@
 # Takeout Pair Audit
 
-[Try the demo with sample files](https://goddaehee.github.io/takeout-pair-audit/) · [Download v0.2.0 ZIP](https://github.com/goddaehee/takeout-pair-audit/releases/download/v0.2.0/takeout-pair-audit-v0.2.0.zip) · [Give feedback](https://github.com/goddaehee/takeout-pair-audit/issues/1) · [한국어](README.ko.md)
+[Compare two sample ZIPs](https://goddaehee.github.io/takeout-pair-audit/zip.html?lang=en) · [Stable single-folder app v0.2.0](https://github.com/goddaehee/takeout-pair-audit/releases/download/v0.2.0/takeout-pair-audit-v0.2.0.zip) · [Give feedback](https://github.com/goddaehee/takeout-pair-audit/issues/1) · [한국어](README.ko.md)
+
+## Still have your Google Photos ZIPs?
+
+[Download the desktop preview · rc.6](https://github.com/goddaehee/takeout-pair-audit/releases/download/v0.3.0-rc.6/takeout-pair-audit-v0.3.0-rc.6.zip) · [Try the fictional folder demo](https://goddaehee.github.io/takeout-pair-audit/parts.html?lang=en)
+
+If a path repeats inside one ZIP, pause bulk extraction. Even with a folder per ZIP, one copy can overwrite another.
+
+1. Extract **only the app ZIP** and open **index.html → Check ZIPs**. To try it without photos, choose **Same name, wrong series**. See why a photo and JSON in different series need review even if their names match.
+2. Click **Choose ZIPs** and select all the unopened Google Photos ZIPs from one export together. The app reads ZIP footers and listings locally. Keep every original.
+3. Already extracted each ZIP separately? Choose **Compare archive parts** and add each folder directly above **Takeout**, one at a time.
+
+[Give public feedback](https://github.com/goddaehee/takeout-pair-audit/issues/1) with **A** for sample only or **C** if you saw a result from your own export. You can use **C · ZIP 2+** for two or more of your own ZIPs checked together or **C · archive parts** for extracted folders compared together. Omit photos, paths, screenshots and JSON.
+
+## Check one folder with the stable release
 
 Check a Google Photos Takeout folder for files that might pick up someone else's date or location during an import. The stable app uses **file names and relative paths only**. It runs locally with no dependencies, network requests or writes to your originals.
 
 For example, a tool that removes `-edited` from a whole path might use `Trip/IMG.jpg.json` for `Trip-edited/IMG.jpg`. This tool shows the other folder as a risk and excludes it from the candidates.
-
-## Got several ZIPs?
-
-[Try comparing fictional archive parts](https://goddaehee.github.io/takeout-pair-audit/parts.html?lang=en) · [Get the v0.3.0-rc.4 prerelease](https://github.com/goddaehee/takeout-pair-audit/releases/tag/v0.3.0-rc.4)
-
-The web demo uses fictional files. To check your own folders, extract the prerelease ZIP on your computer, open **index.html** and select **Compare archive parts**. Extract each Takeout ZIP into a separate folder and add each folder one at a time. Choose the folder directly above **Takeout** each time.
-
-Keep the original ZIPs and all copies. The optional size check can flag files of different sizes, but two files of the same size can still have different contents.
-
-If you checked your own folders, you can reply **C · archive parts** in the [public feedback thread](https://github.com/goddaehee/takeout-pair-audit/issues/1). Please omit photos, paths, screenshots and reports.
-
-## Try it in a minute
 
 The steps below cover the stable single-folder release.
 
