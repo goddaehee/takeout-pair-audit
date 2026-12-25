@@ -3,7 +3,7 @@
   'use strict';
   const ext = /\.(?:avif|bmp|dng|gif|heic|heif|jpe?g|m4v|mkv|mov|mp4|avi|png|tiff?|webm|webp|3gp)$/i;
   const extra = '.supplemental-metadata';
-  const version = '0.3.0-rc.5';
+  const version = '0.3.0-rc.6';
   // Recognize whole edit markers only. Do not normalize the rest of the name.
   const editMarker = /-(?:edited|modifié|modifie\u0301|bearbeitet|edytowany|editado|ha editado|bewerkt|編集済み)(?=(?: ?\(\d+\))?$)/iu;
   const clipAt = 46; // UTF-16 code units before any moved copy number and .json;
@@ -40,10 +40,10 @@
     }
   }
 
-  function audit(paths) {
-    return inspect(paths, new Map());
+  function audit(paths, allPaths) {
+    return inspect(paths, new Map(), allPaths);
   }
-  function inspect(paths, claims) {
+  function inspect(paths, claims, allPaths) {
     const files = new Set(paths);
     const json = new Set(), media = [], index = new Map();
     for (const path of files) {
@@ -100,7 +100,7 @@
       const bare = folder + normalizedStem + '.json';
       for (const candidate of [full, supplemental, bare]) {
         for (const other of [candidate, removeLast(candidate,'-')]) {
-          if (split(other)[0] !== folder && json.has(other)) nearby.add(other);
+          if (split(other)[0] !== folder && (allPaths || json).has(other)) nearby.add(other);
         }
       }
       return {path, candidates, nearby: [...nearby].sort()};
@@ -242,7 +242,7 @@
     }
     return totals;
   }
-  const api = {audit, summary, compareParts, partsSummary, kinds, version};
+  const api = {isMedia: path => ext.test(path), audit, summary, compareParts, partsSummary, kinds, version};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.PairAudit = api;
 })();

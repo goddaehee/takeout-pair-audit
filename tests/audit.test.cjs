@@ -74,3 +74,42 @@ test('CLI ignores symlink entries and does not parse file contents',t=>{
   const bad=run(path.join(folder,'private-missing'));
   assert.equal(bad.status,1);assert.doesNotMatch(bad.stderr,/private|pair-test-/);
 });
+
+const zip = require('../zip/compare.js');
+const archiveName = n => 'takeout-20260101T000000Z-'+n+'.zip';
+const checkZip = (files,numbers=['1-001','1-002']) => zip.compare(
+  files.map(paths=>paths.map(path=>({path,size:17}))),numbers.map(archiveName)
+);
+test('ZIP pairs are held across series even without repeated paths',()=>{
+ const result=checkZip([['A.jpg'],['A.jpg.json']],['1-001','2-001']);
+ assert.deepEqual(result.repeated,{media:[],json:[]});
+ assert.deepEqual(result.rows[0].targets,[]);
+ assert.deepEqual(result.rows[0].related,['A.jpg.json']);
+ assert.deepEqual(result.rows[0].reasons,['cross']);
+});
+test('ZIP sidecar can be in another part of the same series',()=>{
+ assert.equal(checkZip([['A.jpg'],['A.jpg.json']]).counts.split,1);
+});
+test('repeated JSON counts include orphan paths without inflating media counts',()=>{
+ const report=checkZip([['a.jpg','b.json'],['a.jpg','b.json','other/b.json']]);
+ assert.deepEqual(report.repeated,{media:['a.jpg'],json:['b.json']});
+ assert.equal(report.rows.length,1);
+});
+test('cross-directory name warnings survive batching',()=>{
+ const row=checkZip([['Trip-edited/A.jpg','Trip-edited/A.jpg.json'],['Trip/A.jpg.json']]).rows[0];
+ assert.deepEqual(row.related,['Trip/A.jpg.json']);
+ assert.deepEqual(row.reasons,['nearby']);
+});
+test('bounded part gaps and conflicting exports',()=>{
+ assert.deepEqual(zip.selection(['2-003','1-001','2-001'].map(archiveName)).gaps,[{series:2,start:2,end:2}]);
+ assert.equal(zip.grouping(['1-001','01-1'].map(archiveName)),'duplicate');
+ assert.equal(zip.grouping([archiveName('1-001'),'takeout-20260102T000000Z-2-001.zip']),'separate');
+});
+test('Unicode and empty sidecars require a review',()=>{
+ const r=zip.compare([[{path:'한.png',size:8},{path:'한.png.json',size:0},{path:'한.png.json'.normalize('NFD'),size:5}]]);
+ assert.deepEqual(r.rows[0].reasons,['zero','spelling']);
+});
+test('ZIP and folder views share the release version',()=>{
+ const {version}=require('../audit.js');
+ for(const file of ['index.html','zip/index.html'])assert.ok(fs.readFileSync(path.join(__dirname,'..',file),'utf8').includes('v'+version));
+});

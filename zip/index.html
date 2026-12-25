@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Takeout Pair Audit · ZIP</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:#f7f7f2;color:#183638;font:16px/1.6 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(940px,92%);margin:auto;padding-bottom:46px}
+header,.line,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.line{justify-content:space-between}
+header{padding:18px 0;border-bottom:1px solid #cfd9d4}
+header strong{font-size:18px;letter-spacing:-.5px}header span{display:inline-block;padding:3px 10px;margin-right:5px;background:#12554a;color:white;border-radius:9px;font:700 15px monospace}
+button,input{font:inherit;color:inherit;border:1px solid #afc5be;border-radius:10px;background:white;max-width:100%;padding:9px 15px}
+button{font-weight:650;cursor:pointer}button:hover{border-color:#126457;background:#f1f9f5}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #3977ac;outline-offset:3px}
+button:disabled{opacity:.5;cursor:wait}#choose,button[aria-pressed=true]{background:#12594c;color:white;border-color:#12594c}
+#lang{font-size:14px;padding:5px 10px}
+h1{font-size:clamp(29px,4.4vw,44px);line-height:1.23;letter-spacing:-1.4px;margin:8px 0 14px;max-width:820px}
+p{margin:8px 0 15px}small,#hint,footer{color:#496764;font-size:14px}
+#kicker{margin:30px 0 6px;color:#126457;letter-spacing:.6px;font-size:14px;font-weight:700}
+#intro{max-width:770px}#select{background:#ebf2ed;border:1px solid #d6e4dc;padding:17px 20px;margin:19px 0;border-radius:16px}
+#hint{margin:10px 0 0}#note{font-weight:600}#note:empty{display:none}
+#note.error,#alert{color:#883c11;background:#fff0dc;padding:12px 15px;border-radius:12px}
+#verify{margin-top:12px}label{display:block;margin-bottom:12px}input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+details{padding:11px 0;border-bottom:1px solid #cddbd3}summary{cursor:pointer;font-weight:600}
+#totals{font-size:18px;font-weight:700;margin-top:25px}
+#coverage{font-size:14px;color:#42595a;margin:10px 0}
+#coverage.warn{padding:11px 15px;background:#fff0dc;color:#793708;border-radius:12px}
+#coverage ul{margin:5px 0;padding-left:22px}#coverage.warn+#alert{background:none;font-size:14px;padding:0}
+#repeats{display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:#ebf2ed;border-radius:12px;padding:12px 15px}
+#repeats small{flex-basis:100%}#repeats button{padding:5px 10px;font-size:14px}#repeats button:disabled{cursor:default}
+#filters{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+#filters button{font-size:14px;padding:7px 12px}
+#query{width:min(100%,390px)}.item{background:white;border:1px solid #d6dfd9;border-radius:14px;margin:12px 0;padding:16px 18px}
+.tag{font-size:14px;font-weight:700;border-radius:7px;padding:3px 9px;background:#e7f1ea;color:#175b4d;display:inline-block}
+.hold{background:#ffe9d3;color:#89390c}.split{background:#e0effc;color:#22597e}.unmatched{color:#605939;background:#f3f0e0}
+.reason{font-size:14px;color:#87411b;margin:7px 0}
+.entry{display:grid;grid-template-columns:91px minmax(0,1fr);gap:12px;align-items:start;padding-top:10px}
+.entry b{font-size:14px;color:#486561}
+code,bdi{overflow-wrap:anywhere;white-space:pre-wrap}code{display:block;font:14px/1.6 ui-monospace,monospace}
+.source{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;font-weight:600;color:#126457}
+.source span{border-radius:6px;background:#f2f6f3;padding:3px 7px}
+#range{margin:8px 0}#list:focus{outline:none}footer{margin-top:24px}
+@media(max-width:580px){body{font-size:15px}header span{display:none}#select,.item{padding:13px}.entry{grid-template-columns:1fr;gap:0}.actions button{padding:9px 12px}#filters{gap:6px}#filters button{padding:7px 9px}.line{gap:4px}#query{width:100%}}
+</style></head><body><main>
+<header><strong><span aria-hidden="true">{ }</span>Takeout Pair Audit</strong><a href="../index.html" data-text="folder"></a><button id="lang"></button></header>
+<div id="kicker" data-text="kicker"></div>
+<h1 data-text="title"></h1><p id="intro" data-text="intro"></p>
+<section id="select"><div class="actions"><button id="choose" data-text="choose"></button><button id="mismatch" data-text="mismatch"></button><button id="demo" data-text="demo"></button><button id="seriesDemo" data-text="seriesDemo"></button><button id="reset" data-text="reset" hidden></button></div>
+<input type="file" id="files" multiple accept=".zip,application/zip" hidden>
+<p id="hint" data-text="hint"></p>
+<div id="verify" hidden><label><input id="sure" type="checkbox" autocomplete="off"> <span data-text="sure"></span></label><button id="go" data-text="go" disabled></button></div>
+</section>
+<div id="note" role="status"></div>
+<details id="names" hidden><summary data-text="names"></summary><ol id="archives"></ol></details>
+<section id="results" hidden>
+<div id="totals" role="status"></div><div id="coverage" role="status"></div><p id="alert"></p>
+<div id="repeats" hidden></div><div id="filters" role="group"></div>
+<div class="line"><input type="search" id="query" autocomplete="off"><small id="range" aria-live="polite"></small></div>
+<div id="list" tabindex="-1"></div><button id="more" data-text="more" hidden></button>
+</section>
+<footer><details><summary data-text="limits"></summary><p data-text="limit1"></p><p data-text="limit2"></p></details><p data-text="privacy"></p><small>v0.3.0-rc.6 · MIT · goddaehee</small></footer>
+</main><script src="../audit.js"></script><script src="compare.js"></script><script src="reader.js"></script><script src="app.js"></script></body></html>

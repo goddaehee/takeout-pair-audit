@@ -2,7 +2,7 @@
 const by = id => document.getElementById(id);
 const text = {
   en: {
-    oneMode:'Check one folder', partsMode:'Compare archive parts',
+    zipMode:'Check ZIPs', oneMode:'Check one folder', partsMode:'Compare archive parts',
     partTag:'Offline · No uploads', sizeLabel:'Compare file sizes for repeated paths',
     sizeHint:'Optional. By default, only names and paths are checked. Equal sizes do not prove identical contents.',
     sizeLocked:'Choose Start over to change this option. Equal sizes do not prove identical contents.',
@@ -40,7 +40,7 @@ const text = {
     none:'No results for this filter.', unsupported:'This browser cannot select directories. Use a recent desktop browser or the CLI.'
   },
   ko: {
-    oneMode:'한 폴더 검사', partsMode:'분할 폴더 비교',
+    zipMode:'ZIP 검사', oneMode:'한 폴더 검사', partsMode:'분할 폴더 비교',
     partTag:'오프라인 · 외부 전송 없음', sizeLabel:'같은 경로의 파일 크기도 비교',
     sizeHint:'기본은 이름과 경로만 확인해요. 크기가 같아도 내용은 다를 수 있어요.',
     sizeLocked:'옵션을 바꾸려면 다시 시작을 누르세요. 크기가 같아도 내용은 다를 수 있어요.',
@@ -88,8 +88,10 @@ function node(tag,value,style){
   if(style)n.className=style;
   return n;
 }
+if(location.hash==='#en'||location.hash==='#ko')lang=location.hash.slice(1);
 function translate(){
   document.documentElement.lang=lang;
+  by('zipLink').href='zip/index.html#'+lang;
   document.querySelectorAll('[data-i]').forEach(n=>n.textContent=words()[n.dataset.i]);
   by('language').textContent=lang==='ko'?'English':'한국어';
   by('query').placeholder=words().query;

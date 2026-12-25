@@ -35,8 +35,8 @@ summary{cursor:pointer;font-weight:600}summary span{display:inline-block;padding
 details p{margin:10px 0;font-size:15px}details code{display:block}#pager{margin:18px 0}#warning,#depthWarning{color:#8a4318;max-width:none;background:#fff0d8;border-radius:12px;padding:13px 16px}footer{border-bottom:0;border-top:1px solid #cbd6d6;margin:30px auto}
 @media(max-width:680px){.pair{grid-template-columns:1fr;gap:4px}.pair i{display:none}.example{padding:21px}#start{margin-top:40px}#stats{grid-template-columns:1fr 1fr}#stats button{padding:9px 12px}#stats b{display:inline;font-size:17px;margin-right:8px}header strong{font-size:17px}#start>p{font-size:16px}body{overflow-wrap:anywhere}}
 button:disabled{opacity:.55;cursor:default}
-#switch{display:flex;gap:4px;background:#e7ece6;padding:5px;border-radius:15px;margin:23px auto 0;width:fit-content;max-width:100%}
-#switch button{font-size:15px;line-height:1.35;background:transparent;border:0;color:#46615e}
+#switch{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:4px;background:#e7ece6;padding:5px;border-radius:15px;margin:23px auto 0;width:fit-content;max-width:100%}
+#zipLink{color:#15584f;padding:8px 12px;font-weight:650}#switch button{font-size:15px;line-height:1.35;background:transparent;border:0;color:#46615e}
 #switch button[aria-pressed=true]{background:white;color:#15584f;box-shadow:0 1px 4px #122f2a18}
 #parts{max-width:850px;margin:30px auto 24px}
 #parts h1{font-size:clamp(29px,4vw,41px);margin:12px 0}
@@ -71,6 +71,7 @@ button:disabled{opacity:.55;cursor:default}
 <header><strong>Takeout Pair Audit</strong><button id="language">한국어</button></header>
 <noscript>Enable JavaScript to inspect file names. 자바스크립트를 켜세요.</noscript>
 <div id="switch" role="group">
+<a id="zipLink" href="zip/index.html" data-i="zipMode"></a>
 <button id="oneMode" data-i="oneMode" aria-pressed="true"></button>
 <button id="partsMode" data-i="partsMode" aria-pressed="false"></button>
 </div>
@@ -123,5 +124,5 @@ button:disabled{opacity:.55;cursor:default}
 <p id="partGuide" data-i="partGuide"></p>
 <details><summary data-i="help"></summary><p data-i="partLimits"></p></details>
 </section>
-<footer><span data-i="local"></span><span>v0.3.0-rc.5 · MIT · goddaehee</span></footer>
+<footer><span data-i="local"></span><span>v0.3.0-rc.6 · MIT · goddaehee</span></footer>
 </main><script src="audit.js"></script><script src="ui.js"></script><script src="parts-ui.js"></script></body></html>

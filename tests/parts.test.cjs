@@ -15,7 +15,7 @@ test('repeated paths exclude either endpoint, including repeated non-media files
   ];
   const result = compareParts(groups);
   assert.deepEqual(result, {
-    version:'0.3.0-rc.5', parts:3, files:10,
+    version:'0.3.0-rc.6', parts:3, files:10,
     repeated:[
       {path:'p.jpg',roots:[0,2]},
       {path:'q.jpg.json',roots:[0,2]},
@@ -44,7 +44,7 @@ test('exact relative spelling and root order survive empty groups, summary only 
   const result = compareParts([[],['D/é.jpg','d/é.jpg','d/e\u0301.jpg'],['D/é.jpg.json']]);
   assert.deepEqual(result.across,[{photo:'D/é.jpg',from:1,json:'D/é.jpg.json',to:2,rule:'direct'}]);
   result.hidden = 'secret';
-  assert.deepEqual(partsSummary(result),{version:'0.3.0-rc.5',parts:3,files:4,repeated:0,risks:1,across:1,competing:0});
+  assert.deepEqual(partsSummary(result),{version:'0.3.0-rc.6',parts:3,files:4,repeated:0,risks:1,across:1,competing:0});
 });
 
 function folders(t) {
@@ -66,7 +66,7 @@ test('CLI parts accepts prefix siblings, ignores symlinks and prints only relati
   if (process.platform !== 'win32') fs.symlinkSync(b,path.join(a,'link'));
   const counts = cli('--parts',a,b);
   assert.equal(counts.status,0,counts.stderr);
-  assert.deepEqual(JSON.parse(counts.stdout),{version:'0.3.0-rc.5',parts:2,files:4,repeated:1,risks:0,across:1,competing:0});
+  assert.deepEqual(JSON.parse(counts.stdout),{version:'0.3.0-rc.6',parts:2,files:4,repeated:1,risks:0,across:1,competing:0});
   const full = cli('--parts','--paths',a,b);
   assert.equal(full.status,0,full.stderr);
   assert.doesNotMatch(full.stdout,/private/);
