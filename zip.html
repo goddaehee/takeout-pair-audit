@@ -45,6 +45,11 @@ footer{margin-top:18px;padding:14px 0 5px;border-top:1px solid #d2ddda}
 [hidden]{display:none!important}
 @media(max-width:560px){body{padding:0 15px 18px;font-size:15px}header{padding:12px 0}header strong{font-size:16px}header span{display:none}nav{margin:13px 0}article{padding:12px}code{font-size:16px;margin-bottom:10px}.pair{gap:8px}.path{margin-top:10px}.archive{font-size:12px}.controls{margin:15px 0 10px}.controls button{padding:6px;font-size:13px}.meta{gap:3px}#outcome{padding:12px}#outcome strong{font-size:17px}#download{width:100%;text-align:center}}
 @media(max-width:380px){.pair{flex-direction:column}.path{margin-top:4px}.archive{padding-top:5px}code{margin:2px 0 5px}}
+#policy{margin:14px 0;border:1px solid #cdded9;background:white;padding:14px;border-radius:13px}
+#policy .controls{margin:8px 0}
+#policy p{font-size:15px}
+article.kept{box-shadow:inset 0 0 0 3px #2baf8e}
+@media(max-width:380px){#controls{flex-wrap:wrap}#controls button{flex-basis:40%}}
 </style>
 </head>
 <body>
@@ -53,7 +58,7 @@ footer{margin-top:18px;padding:14px 0 5px;border-top:1px solid #d2ddda}
 <nav><span id="label"></span><a id="folders" href="parts.html"></a></nav>
 <h1 id="title"></h1><p id="intro"></p>
 <noscript>JavaScript를 켜면 가상 ZIP을 비교할 수 있습니다. Enable JavaScript to compare the samples.</noscript>
-<div role="group" id="controls" class="controls"><button id="cross"></button><button id="same"></button></div>
+<div role="group" id="controls" class="controls"><button id="cross"></button><button id="same"></button><button id="inside"></button></div>
 <section id="display" hidden>
 <div class="pair">
 <article><div class="top"><small id="type0"></small><span class="mark" id="series0"></span></div><small class="path" id="dir0"></small><code id="name0"></code><code class="archive" id="zip0"></code></article>
@@ -62,10 +67,15 @@ footer{margin-top:18px;padding:14px 0 5px;border-top:1px solid #d2ddda}
 <div class="meta"><span id="stats"></span><span id="legend"></span></div>
 </section>
 <div id="outcome" role="status" aria-atomic="true"><strong id="status"></strong><p id="explain"></p></div>
-<aside><a id="download" href="https://github.com/goddaehee/takeout-pair-audit/releases/download/v0.3.0-rc.6/takeout-pair-audit-v0.3.0-rc.6.zip"></a><p id="usage"></p></aside>
+<div id="policy" hidden>
+<strong id="what"></strong>
+<div class="controls" role="group" aria-labelledby="what"><button id="first"></button><button id="last"></button></div>
+<p id="saved" role="status"></p>
+</div>
+<aside><a id="download" href="https://github.com/goddaehee/takeout-pair-audit/releases/download/v0.3.0-rc.7/takeout-pair-audit-v0.3.0-rc.7.zip"></a><p id="usage"></p></aside>
 </main>
 <footer><small id="request"></small><a id="feedback" href="https://github.com/goddaehee/takeout-pair-audit/issues/1"></a></footer>
 <small id="privacy"></small>
-<script src="rc6/audit.js"></script><script src="rc6/zip/reader.js"></script><script src="rc6/zip/compare.js"></script><script src="rc6/sample.js"></script><script src="zip-demo.js"></script>
+<script src="rc7/audit.js"></script><script src="rc7/zip/reader.js"></script><script src="rc7/zip/compare.js"></script><script src="rc7/sample.js"></script><script src="zip-demo.js"></script>
 </body>
 </html>

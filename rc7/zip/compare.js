@@ -43,7 +43,7 @@
     if (names && (groups.length!==names.length || !['same','confirm'].includes(plan.state))) throw Error('Incompatible selection');
     const locations=new Map(), first=new Map(), variants=new Map();
     const batches=Array.from({length:64},()=>[]);
-    const repeated={media:[],json:[]};
+    const repeated={media:[],json:[]}, within=new Set();
     let visited=0;
     for (let i=0;i<groups.length;i++) {
       const members=groups[i];
@@ -69,6 +69,9 @@
       if(copies.length<2)continue;
       if(audit.isMedia(path))repeated.media.push(path);
       else if(/\.json$/i.test(path))repeated.json.push(path);
+      else continue;
+      // Members are indexed in archive order, so copies in one ZIP are adjacent.
+      if(copies.some((loc,i)=>i>0 && copies[i-1].part===loc.part))within.add(path);
     }
     repeated.media.sort();repeated.json.sort();
     const counts={hold:0,split:0,unmatched:0,local:0};
@@ -118,7 +121,7 @@
     }
     const order={hold:0,split:1,unmatched:2,local:3};
     rows.sort((a,b)=>order[a.status]-order[b.status] || (a.path<b.path?-1:a.path>b.path?1:0));
-    return {rows,counts,locations,plan,repeated,visited};
+    return {rows,counts,locations,plan,repeated,within,visited};
   }
   function compare(groups,names) {
     const work=steps(groups,names);
@@ -126,7 +129,13 @@
     do {state=work.next();} while (!state.done);
     return state.value;
   }
-  const api={grouping:names=>selection(names).state,selection,compare,steps};
+  // Extraction applies to whole ZIPs. A filtered row must never tell the user
+  // to unpack a selection that has an internal collision elsewhere.
+  function copyWarning(report,paths,fallback){
+    if(!report.within.size)return fallback;
+    return paths.some(path=>report.within.has(path))?'inside':'mixed';
+  }
+  const api={copyWarning,grouping:names=>selection(names).state,selection,compare,steps};
   if(typeof module==='object')module.exports=api;
   else window.SourceMapAudit=api;
 })();

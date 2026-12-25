@@ -46,7 +46,7 @@ function render(){
   by('zipDemo').href='zip.html?lang='+(ko?'ko':'en');
   by('zipDemo').textContent=t('압축 해제 전 ZIP 검사 체험 →','Try the ZIP check before extracting →');
   by('next').textContent=t('아직 압축을 풀지 않았나요? PC에서 사전판 앱만 풀고 index.html → ZIP 검사 → ZIP 선택을 누르세요. 같은 내보내기의 Google 포토 ZIP을 그대로 함께 고르세요.', 'Still have the original ZIPs? On your computer, extract only the preview app. Open index.html → Check ZIPs → Choose ZIPs and select the Google Photos ZIPs from one export together.');
-  by('get').textContent=t('PC용 사전판 앱 받기 · rc.6','Download desktop preview · rc.6');
+  by('get').textContent=t('PC용 사전판 앱 받기 · rc.7','Download desktop preview · rc.7');
   by('feedback').textContent=t('체험 후 의견 남기기 ↗','Give feedback ↗');
   by('notice').textContent=t('이 페이지는 가상 파일만 사용해요. 예시만 봤다면 A, 내 파일로 결과를 확인했다면 C로 답할 수 있어요. 개인 정보는 올리지 마세요.', 'This demo uses fictional files only. Reply A for sample only or C for a result from your own export. Please omit personal information.');
 }
