@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Takeout Pair Audit · Compare archive parts</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 20px 28px;max-width:760px;background:#f8f7f2;color:#162e32;font:16px/1.55 system-ui,sans-serif;word-break:keep-all}
+header,footer,.tools,.scenarios,.files,.file b,header strong{display:flex;align-items:center;gap:10px}
+header,footer,.tools,.file b{justify-content:space-between}
+header{padding:18px 0;border-bottom:1px solid #d7ddd7}
+.logo{font:700 15px monospace;color:white;background:#154e49;padding:5px 7px;border-radius:7px}
+a{color:#105c50;font-size:14px;font-weight:650;text-underline-offset:3px}
+button{font:inherit;background:white;color:inherit;border:1px solid #bdcbc5;border-radius:10px;padding:8px 12px;cursor:pointer;font-size:14px;font-weight:600}
+button:hover{border-color:#12564e}
+:focus-visible{outline:3px solid #3167de;outline-offset:3px}
+.tools{margin:14px 0 18px;flex-wrap:wrap}
+small{color:#526767;font-size:13px}
+h1{font-size:clamp(25px,4.2vw,35px);line-height:1.24;letter-spacing:-.035em;margin:0}
+p{margin:8px 0;color:#41595b}
+.scenarios{margin:18px 0 10px;gap:6px}
+.scenarios button{flex:1;padding:9px 4px}
+button[aria-pressed=true],#get{background:#15584e;color:#fff;border-color:#15584e}
+.files{gap:12px;align-items:stretch}
+.file{flex:1;min-width:0;background:#183f42;color:white;padding:16px;border-radius:15px}
+.file b{font-size:14px;color:#b9ebd8;flex-wrap:wrap}
+.file b::before{content:"";height:9px;width:13px;display:block;background:#ffc85a;border-radius:2px;box-shadow:0 -3px 0 -1px #ffc85a}
+.file b{justify-content:flex-start}
+code{display:block;overflow-wrap:anywhere;font:600 16px/1.45 ui-monospace,monospace;white-space:pre-wrap}
+.file code{margin:8px 0 4px}
+.file small{color:#d6e9e8}
+#panel{margin:12px 0 20px;border-radius:15px;padding:16px 18px;border:1px solid #e8ceaa;background:#fff1d9}
+#panel strong{color:#873d12;font-size:19px}
+#panel p{margin:4px 0}
+#reveal{margin-top:9px}
+#inside{padding:10px 0 0}
+#inside code{font-size:14px}
+footer{border-top:1px solid #d7ddd7;padding:17px 0 10px;flex-wrap:wrap}
+#get{border-radius:10px;padding:10px 14px;text-decoration:none}
+@media(max-width:520px){body{padding:0 14px 24px;font-size:15px}.file{padding:12px}.file code{font-size:14px}.files{gap:7px}.scenarios button{font-size:13px}.logo{display:none}header{padding:13px 0}.tools{margin:12px 0}#panel{padding:12px 14px}}
+</style>
+<header><strong><span class="logo" aria-hidden="true">{ }</span>Takeout Pair Audit</strong><button id="language"></button></header>
+<main>
+<div class="tools"><a id="album" href="index.html"></a><small id="label"></small></div>
+<h1 id="heading"></h1><p id="lead"></p>
+<div class="scenarios" role="group" id="modes"><button></button><button></button><button></button></div>
+<div aria-live="polite" aria-atomic="true">
+<div class="files">
+<div class="file"><b>Takeout-001</b><code id="left"></code><small id="leftSize"></small></div>
+<div class="file"><b>Takeout-002</b><code id="right"></code><small id="rightSize"></small></div>
+</div>
+<div id="panel">
+<strong id="result"></strong><p id="explain"></p>
+<button id="reveal" aria-controls="inside" aria-expanded="false"></button>
+<div id="inside" hidden><code id="one"></code><code id="two"></code><p id="reason"></p></div>
+</div>
+</div>
+</main>
+<footer><a id="get" href="https://github.com/goddaehee/takeout-pair-audit/releases/tag/v0.3.0-rc.4"></a><a id="feedback" href="https://github.com/goddaehee/takeout-pair-audit/issues/1"></a></footer>
+<small id="notice"></small>
+<script src="parts-audit.js"></script><script src="parts-demo.js"></script></html>
