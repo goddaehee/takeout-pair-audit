@@ -2,11 +2,23 @@
 
 [Try the demo with sample files](https://goddaehee.github.io/takeout-pair-audit/) · [Download v0.2.0 ZIP](https://github.com/goddaehee/takeout-pair-audit/releases/download/v0.2.0/takeout-pair-audit-v0.2.0.zip) · [Give feedback](https://github.com/goddaehee/takeout-pair-audit/issues/1) · [한국어](README.ko.md)
 
-Check a Google Photos Takeout folder for files that might pick up someone else's date or location during an import. The audit uses **file names and relative paths only**. It runs locally with no dependencies, network requests or writes to your originals.
+Check a Google Photos Takeout folder for files that might pick up someone else's date or location during an import. The stable app uses **file names and relative paths only**. It runs locally with no dependencies, network requests or writes to your originals.
 
 For example, a tool that removes `-edited` from a whole path might use `Trip/IMG.jpg.json` for `Trip-edited/IMG.jpg`. This tool shows the other folder as a risk and excludes it from the candidates.
 
+## Got several ZIPs?
+
+[Try comparing fictional archive parts](https://goddaehee.github.io/takeout-pair-audit/parts.html?lang=en) · [Get the v0.3.0-rc.4 prerelease](https://github.com/goddaehee/takeout-pair-audit/releases/tag/v0.3.0-rc.4)
+
+The web demo uses fictional files. To check your own folders, extract the prerelease ZIP on your computer, open **index.html** and select **Compare archive parts**. Extract each Takeout ZIP into a separate folder and add each folder one at a time. Choose the folder directly above **Takeout** each time.
+
+Keep the original ZIPs and all copies. The optional size check can flag files of different sizes, but two files of the same size can still have different contents.
+
+If you checked your own folders, you can reply **C · archive parts** in the [public feedback thread](https://github.com/goddaehee/takeout-pair-audit/issues/1). Please omit photos, paths, screenshots and reports.
+
 ## Try it in a minute
+
+The steps below cover the stable single-folder release.
 
 1. Download and extract this project's ZIP. Keep the files together. Open **index.html** in a recent desktop browser and choose **Try a sample**. No installation or account is needed.
 2. Extract all parts of your Takeout archive. Choose their common parent folder. The browser may label the folder picker “Upload”. This local page makes no network requests. It works offline.
