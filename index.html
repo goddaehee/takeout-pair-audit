@@ -60,11 +60,12 @@ footer{margin-top:16px;padding-top:13px}
 }
 @media(max-width:355px){.line i{display:none}.logo{display:none}.choices code{margin-left:0}.photo svg{width:40px}}
 
-#parts{display:inline-block;margin-top:16px;padding:7px 13px;font-size:14px;background:#e2efe9;color:#12564e;border:1px solid #c4ddd4;border-radius:9px}
+#zipDemo,#parts{display:inline-block;margin-top:16px;padding:7px 13px;font-size:14px;background:#e2efe9;color:#12564e;border:1px solid #c4ddd4;border-radius:9px}
 .tag{margin-top:14px}
 </style>
 <header><strong><span class="logo" aria-hidden="true">{ }</span>Takeout Pair Audit</strong><button id="lang"></button></header>
 <main>
+<a id="zipDemo" href="zip.html"></a>
 <a id="parts" href="parts.html"></a>
 <div class="tag" id="tag"></div>
 <h1 id="question"></h1>
@@ -110,6 +111,8 @@ function render(){
   $('tag').textContent = t('Google 포토 · 가상 파일로 미리보기','Google Photos · Preview with fictional files');
   $('question').textContent = t('이 사진의 JSON 후보는 어느 쪽일까요?', 'Which JSON is a candidate for this photo?');
   $('lead').textContent = t('JSON에는 촬영 날짜가 담길 수 있어요. 파일 이름이 같을 때 어떤 폴더를 고를지 눌러 보세요.', 'A JSON file can hold the date a photo was taken. Both files have the same name. Pick a folder.');
+  $('zipDemo').href='zip.html?lang='+(ko?'ko':'en');
+  $('zipDemo').textContent=t('ZIP 검사 체험 →','Try the ZIP check →');
   $('parts').href='parts.html?lang='+(ko?'ko':'en');
   $('parts').textContent=t('분할 폴더 비교 체험 →','Try the split archive demo →');
   $('label').textContent = t('사진이 있는 경로','Photo path');
