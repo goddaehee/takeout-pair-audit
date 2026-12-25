@@ -128,3 +128,17 @@ test('single ZIP warning includes orphan JSON and media repeated in the later pa
  const result=checkZip([['a.jpg'],['a.jpg','notes.json','a.jpg','notes.json','x.txt','x.txt']]);
  assert.deepEqual([...result.within].sort(),['a.jpg','notes.json']);
 });
+test('mixed ZIP collisions keep the bulk extraction warning on filtered paths',()=>{
+ const report=checkZip([['Sea.jpg','Sea.jpg.json','Cloud.jpg','Sea.jpg.json'],['Cloud.jpg']]);
+ assert.equal(zip.copyWarning(report,['Sea.jpg','Sea.jpg.json'],'copies'),'inside');
+ for(const fallback of ['copies','samePath']){
+  assert.equal(zip.copyWarning(report,['Cloud.jpg'],fallback),'mixed');
+  const across=checkZip([['Cloud.jpg'],['Cloud.jpg']]);
+  assert.equal(zip.copyWarning(across,['Cloud.jpg'],fallback),fallback);
+ }
+});
+test('an orphan JSON repeating in one ZIP changes advice on other repeated media',()=>{
+ const report=checkZip([['x.json','Cloud.jpg','x.json'],['Cloud.jpg']]);
+ assert.equal(zip.copyWarning(report,['Cloud.jpg'],'copies'),'mixed');
+ assert.equal(zip.copyWarning(report,['x.json'],'samePath'),'inside');
+});

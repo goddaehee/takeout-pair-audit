@@ -24,6 +24,7 @@ const copy={
  indexing:['파일 위치를 모으는 중','Indexing archives'],linking:['사진과 JSON 경로를 대조하는 중','Comparing media and JSON paths'],
  mediaRepeat:['겹친 사진·영상','Repeated media'],jsonRepeat:['겹친 JSON','Repeated JSON'],
  inside:['한 ZIP 안에 같은 경로가 여러 번 나와요. ZIP별로 나눠도 덮어쓸 수 있어요. 한꺼번에 풀지 말고 원본 ZIP을 보관하세요. ZIP 번호와 #순번으로 각 사본을 확인하세요.','A path repeats inside a single ZIP. Separate folders per ZIP will not prevent overwrites. Keep the original and pause bulk extraction. Check each copy by ZIP number and # entry number.'],
+ mixed:['이 경로는 여러 ZIP에 있어요. 다른 경로가 한 ZIP 안에서도 반복되므로 일괄 압축 해제를 멈추고 원본 ZIP을 모두 보관하세요.','This path appears in multiple ZIPs. Another path repeats within a ZIP. Pause bulk extraction and keep every original ZIP.'],
  samePath:['한 폴더에 풀면 이 경로의 사본이 덮어써질 수 있어요. ZIP마다 다른 폴더를 쓰세요.','Extract each ZIP into its own folder. Copies at this path could overwrite each other.'],
  collisions:['한 폴더에 풀기 전 확인','Before extracting into one folder'],
  orphan:['사진·영상 경로와 연결되지 않은 JSON도 포함합니다. 중복 개수는 파일 수가 아닌 경로 수입니다.','Counts repeated paths, including JSON without a media match. These are path counts, not file counts.'],
@@ -34,7 +35,7 @@ const copy={
  none:['후보가 0개여도 백업의 완전성은 알 수 없어요. 필요한 ZIP을 모두 골랐는지 확인하세요.','Zero matches cannot confirm a complete backup. Check that every part was selected.'],
  guide2:['파일명으로 찾은 후보예요. 날짜나 위치를 적용하기 전에 직접 확인하고 원본 ZIP을 보관하세요.','Matches are based on names. Check the metadata before using it and keep the original ZIPs.'],
  all:['전체','All'],hold:['판단 보류','Review'],split:['다른 ZIP','Other ZIP'],local:['같은 ZIP','Same ZIP'],unmatched:['후보 없음','No candidate'],
- different:['크기는 같지만 ZIP에 기록된 검사값(CRC32)이 달라요. 두 사본을 모두 보관하세요.','Same size, different recorded CRC32 values. Keep both copies.'],
+ different:['크기는 같지만 ZIP에 기록된 검사값(CRC32)이 달라요. 모든 사본을 보관하세요.','Same size, different recorded CRC32 values. Keep all copies.'],
  copies:['같은 경로가 여러 번 나와요. 한 폴더에 풀면 덮어쓸 수 있으니 ZIP별로 폴더를 나누세요.','Repeated path. Extract each ZIP into its own folder to avoid overwriting files.'],spelling:['대소문자 또는 유니코드 표기가 겹쳐요','Case or Unicode collision'],
  shared:['여러 파일이 같은 JSON을 가리켜요','Shared JSON'],many:['JSON 후보가 여러 개예요','Multiple JSON candidates'],weak:['이름 일부만 일치해요','Partial name match'],
  JSON:['JSON','JSON'],media:['사진·영상','Media'],meta:['JSON 후보','JSON candidate'],query:['파일명 또는 폴더 검색','Search filenames or folders'],more:['더 보기','Show more'],
@@ -146,7 +147,7 @@ function coverage(){
  node.append(el('div',tr('tail')));
  node.className=unknown||gaps.length?'warn':'';
 }
-function repeatedInside(path){return report.within.has(path);}
+function copyWarning(paths,fallback){return SourceMapAudit.copyWarning(report,paths,fallback);}
 function render(){
  $('results').hidden=false;
  const n=report.rows.length,c=report.counts;
@@ -202,13 +203,13 @@ function rows(){
  for(const row of visible.slice(0,limit)){
   const a=el('article','','item');
   if(repeated){
-   a.append(el('span',tr(filter),'tag hold'),el('div',tr(repeatedInside(row)?'inside':'samePath'),'reason'),entry(row,filter==='mediaRepeat'?'media':'JSON'));
+   a.append(el('span',tr(filter),'tag hold'),el('div',tr(copyWarning([row],'samePath')),'reason'),entry(row,filter==='mediaRepeat'?'media':'JSON'));
    list.append(a);continue;
   }
   a.append(el('span',tr(row.status),'tag '+row.status));
   if(row.reasons.length){
-   const internal=row.reasons.includes('copies')&&[row.path,...row.targets,...row.related].some(repeatedInside);
-   a.append(el('div',row.reasons.map(key=>tr(key==='copies'&&internal?'inside':key)).join(' · '),'reason'));
+   const reason=key=>key==='copies'?copyWarning([row.path,...row.targets,...row.related],key):key;
+   a.append(el('div',row.reasons.map(key=>tr(reason(key))).join(' · '),'reason'));
   }
   a.append(entry(row.path,'media'));
   for(const path of row.targets)a.append(entry(path,'meta'));

@@ -129,7 +129,13 @@
     do {state=work.next();} while (!state.done);
     return state.value;
   }
-  const api={grouping:names=>selection(names).state,selection,compare,steps};
+  // Extraction applies to whole ZIPs. A filtered row must never tell the user
+  // to unpack a selection that has an internal collision elsewhere.
+  function copyWarning(report,paths,fallback){
+    if(!report.within.size)return fallback;
+    return paths.some(path=>report.within.has(path))?'inside':'mixed';
+  }
+  const api={copyWarning,grouping:names=>selection(names).state,selection,compare,steps};
   if(typeof module==='object')module.exports=api;
   else window.SourceMapAudit=api;
 })();
