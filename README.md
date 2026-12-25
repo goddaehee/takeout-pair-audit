@@ -4,7 +4,9 @@
 
 ## Still have your Google Photos ZIPs?
 
-[Download the desktop preview · rc.6](https://github.com/goddaehee/takeout-pair-audit/releases/download/v0.3.0-rc.6/takeout-pair-audit-v0.3.0-rc.6.zip) · [Try the fictional folder demo](https://goddaehee.github.io/takeout-pair-audit/parts.html?lang=en)
+[Download the desktop preview · rc.7](https://github.com/goddaehee/takeout-pair-audit/releases/download/v0.3.0-rc.7/takeout-pair-audit-v0.3.0-rc.7.zip) · [Try the fictional folder demo](https://goddaehee.github.io/takeout-pair-audit/parts.html?lang=en)
+
+Try **Inside one ZIP** in the [sample demo](https://goddaehee.github.io/takeout-pair-audit/zip.html?lang=en). Switch between **Keep existing** and **Overwrite** to see which JSON ends up in the folder. Both entries remain in the original archive. Before checking your own ZIPs, compare the final part number with the Takeout download list. A sequence with no gaps can still be missing its last part.
 
 If a path repeats inside one ZIP, pause bulk extraction. Even with a folder per ZIP, one copy can overwrite another.
 
