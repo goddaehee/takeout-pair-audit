@@ -249,3 +249,4 @@ $('go').onclick=()=>{if($('sure').checked&&!$('verify').hidden)read();};
 $('query').oninput=()=>{limit=18;rows();};
 $('more').onclick=()=>{limit+=18;rows();};
 reset();translate();
+for(const key of ['choose','mismatch','demo','seriesDemo','files'])$(key).disabled=false;
