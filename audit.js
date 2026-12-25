@@ -3,7 +3,7 @@
   'use strict';
   const ext = /\.(?:avif|bmp|dng|gif|heic|heif|jpe?g|m4v|mkv|mov|mp4|avi|png|tiff?|webm|webp|3gp)$/i;
   const extra = '.supplemental-metadata';
-  const version = '0.3.0-rc.6';
+  const version = '0.3.0-rc.7';
   // Recognize whole edit markers only. Do not normalize the rest of the name.
   const editMarker = /-(?:edited|modifié|modifie\u0301|bearbeitet|edytowany|editado|ha editado|bewerkt|編集済み)(?=(?: ?\(\d+\))?$)/iu;
   const clipAt = 46; // UTF-16 code units before any moved copy number and .json;

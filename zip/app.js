@@ -23,6 +23,7 @@ const copy={
  separate:['파일명에 서로 다른 내보내기 시각이 있어요. 한 번에 한 묶음만 선택하세요.','These names contain different export timestamps. Select one export at a time.'],
  indexing:['파일 위치를 모으는 중','Indexing archives'],linking:['사진과 JSON 경로를 대조하는 중','Comparing media and JSON paths'],
  mediaRepeat:['겹친 사진·영상','Repeated media'],jsonRepeat:['겹친 JSON','Repeated JSON'],
+ inside:['한 ZIP 안에 같은 경로가 여러 번 나와요. ZIP별로 나눠도 덮어쓸 수 있어요. 한꺼번에 풀지 말고 원본 ZIP을 보관하세요. ZIP 번호와 #순번으로 각 사본을 확인하세요.','A path repeats inside a single ZIP. Separate folders per ZIP will not prevent overwrites. Keep the original and pause bulk extraction. Check each copy by ZIP number and # entry number.'],
  samePath:['한 폴더에 풀면 이 경로의 사본이 덮어써질 수 있어요. ZIP마다 다른 폴더를 쓰세요.','Extract each ZIP into its own folder. Copies at this path could overwrite each other.'],
  collisions:['한 폴더에 풀기 전 확인','Before extracting into one folder'],
  orphan:['사진·영상 경로와 연결되지 않은 JSON도 포함합니다. 중복 개수는 파일 수가 아닌 경로 수입니다.','Counts repeated paths, including JSON without a media match. These are path counts, not file counts.'],
@@ -145,12 +146,14 @@ function coverage(){
  node.append(el('div',tr('tail')));
  node.className=unknown||gaps.length?'warn':'';
 }
+function repeatedInside(path){return report.within.has(path);}
 function render(){
  $('results').hidden=false;
  const n=report.rows.length,c=report.counts;
  coverage();
- $('totals').textContent=en?names.length+' ZIPs · '+n+' media paths':'ZIP '+names.length+'개 · 사진·영상 경로 '+n+'개';
- $('alert').textContent=tr(c.hold?'guide':c.split+c.local?'guide2':'none');
+ $('totals').textContent=en?names.length+(names.length===1?' ZIP · ':' ZIPs · ')+n+(n===1?' media path':' media paths'):'ZIP '+names.length+'개 · 사진·영상 경로 '+n+'개';
+ const internal=report.within.size>0;
+ $('alert').textContent=tr(internal?'inside':c.hold?'guide':c.split+c.local?'guide2':'none');
  const repeats=$('repeats'), m=report.repeated.media.length,j=report.repeated.json.length;
  repeats.hidden=!(m||j||c.hold);
  repeats.replaceChildren(el('strong',tr('collisions')));
@@ -199,11 +202,14 @@ function rows(){
  for(const row of visible.slice(0,limit)){
   const a=el('article','','item');
   if(repeated){
-   a.append(el('span',tr(filter),'tag hold'),el('div',tr('samePath'),'reason'),entry(row,filter==='mediaRepeat'?'media':'JSON'));
+   a.append(el('span',tr(filter),'tag hold'),el('div',tr(repeatedInside(row)?'inside':'samePath'),'reason'),entry(row,filter==='mediaRepeat'?'media':'JSON'));
    list.append(a);continue;
   }
   a.append(el('span',tr(row.status),'tag '+row.status));
-  if(row.reasons.length)a.append(el('div',row.reasons.map(tr).join(' · '),'reason'));
+  if(row.reasons.length){
+   const internal=row.reasons.includes('copies')&&[row.path,...row.targets,...row.related].some(repeatedInside);
+   a.append(el('div',row.reasons.map(key=>tr(key==='copies'&&internal?'inside':key)).join(' · '),'reason'));
+  }
   a.append(entry(row.path,'media'));
   for(const path of row.targets)a.append(entry(path,'meta'));
   for(const path of row.related)a.append(entry(path,'related'));

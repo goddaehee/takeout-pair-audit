@@ -113,3 +113,18 @@ test('ZIP and folder views share the release version',()=>{
  const {version}=require('../audit.js');
  for(const file of ['index.html','zip/index.html'])assert.ok(fs.readFileSync(path.join(__dirname,'..',file),'utf8').includes('v'+version));
 });
+test('ZIP folders cannot separate two sidecars inside one archive',()=>{
+ const result=checkZip([['A.jpg','A.jpg.json','A.jpg.json']],['1-001']);
+ assert.deepEqual([...result.within],['A.jpg.json']);
+ assert.equal(result.counts.hold,1);
+ assert.deepEqual(result.locations.get('A.jpg.json').map(loc=>loc.position),[2,3]);
+});
+test('repeated paths across archives alone do not trigger the single ZIP warning',()=>{
+ const result=checkZip([['a.jpg','a.jpg.json'],['a.jpg','a.jpg.json']]);
+ assert.equal(result.within.size,0);
+ assert.equal(result.counts.hold,1);
+});
+test('single ZIP warning includes orphan JSON and media repeated in the later part',()=>{
+ const result=checkZip([['a.jpg'],['a.jpg','notes.json','a.jpg','notes.json','x.txt','x.txt']]);
+ assert.deepEqual([...result.within].sort(),['a.jpg','notes.json']);
+});

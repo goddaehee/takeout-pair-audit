@@ -11,6 +11,8 @@
 
 ### 한 폴더에 풀어도 될까요?
 
+**한 ZIP 안에서 같은 경로가 반복되면 일괄 압축 해제를 멈추세요.** ZIP별로 다른 폴더에 풀어도 사본 하나가 덮어써질 수 있습니다. 원본 ZIP을 보관하고 ZIP 번호와 #순번을 함께 확인하세요.
+
 **묶음 충돌 보기**를 누르세요. Cabin.jpg와 JSON이 두 묶음에 각각 있어요. 이름과 크기까지 같은데 검사값이 달라요. 같은 폴더에 풀면 한쪽이 덮어써질 수 있습니다. ZIP마다 별도 폴더를 사용하고 원본 ZIP을 보관하세요. Park.jpg는 다른 묶음에서만 JSON을 찾았으므로 참고 경로로 표시합니다. Lake.jpg는 같은 묶음의 다른 파트에서 후보를 찾았어요.
 
 예시에서는 묶음 1의 파트 001과 003만 선택되어 있어요. 002를 내려받았는지 확인하세요. 실제로 파일이 없다고 단정할 수는 없어요. 마지막 파트 누락은 알 수 없으니 Takeout 다운로드 목록과 대조하세요. 파트는 파일명 끝의 번호이고 ZIP은 선택 목록의 순번입니다. 번호가 없는 묶음과 번호가 있는 묶음은 구분합니다. 파일명을 인식할 수 없으면 번호 공백을 계산하지 않으며 ZIP 간 후보는 보류합니다.
@@ -24,6 +26,8 @@
 Extract the app package into one folder and open index.html. Switch to English if needed. Try the sample or choose all three ZIPs in examples together without extracting them. Expect one media path marked Review with two 67-byte JSON candidates and different recorded CRC32 values. Keep both copies. Expand ZIP filenames in selection order to identify the archives. The # number is the entry position within an archive.
 
 Choose **Same name, wrong series**. One ZIP contains a photo and the other contains a similarly named JSON. No paths repeat, but the series differ. Check before pairing them. Repeated JSON includes paths without matching media. Identical filenames in different folders are separate paths.
+
+**Pause bulk extraction if a path repeats inside one ZIP.** Even a separate folder per ZIP can lose a copy. Keep the original archives and check the ZIP number and # entry number for each copy.
 
 Select **Try a series collision**. Both series have Cabin.jpg and its JSON. Extracting into the same folder could overwrite files. Keep every archive and extract each into its own folder. Park.jpg has a possible sidecar in another series, shown for review only. Lake.jpg has a candidate in a different part of the same series. Part 002 of series 1 is absent from this selection. Compare the filenames with the Takeout download list, especially the last part. Part numbers come from filenames. ZIP numbers refer to selection order.
 
