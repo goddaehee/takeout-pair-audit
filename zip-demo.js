@@ -3,9 +3,10 @@
  const $=id=>document.getElementById(id);
  const lang=new URLSearchParams(location.search).get('lang');
  let ko=lang==='ko'||(lang!=='en'&&navigator.language.startsWith('ko'));
- let shared=false,inside=false,last=false,groups,failed=false;
+ let mode=location.hash==='#unicode'?'unicode':'cross',last=false,groups,failed=false;
  const t=(k,e)=>ko?k:e;
  function render(){
+  const shared=mode==='same',inside=mode==='inside';
   document.documentElement.lang=ko?'ko':'en';
   $('language').textContent=t('English','한국어');
   $('folders').href='https://goddaehee.github.io/takeout-pair-audit/parts.html?lang='+(ko?'ko':'en');
@@ -15,7 +16,9 @@
   $('intro').textContent=t('JSON에는 사진의 촬영일과 위치가 담길 수 있어요. 두 번째 ZIP의 묶음을 바꿔 보세요. 사진과 JSON은 그대로예요.', 'A JSON file can hold the date and location of a photo. Switch the second ZIP between series. The photo and JSON stay the same.');
   $('cross').textContent=t('서로 다른 묶음','Different series');
   $('same').textContent=t('같은 묶음의 다른 파트','Same series, different parts');
-  $('cross').setAttribute('aria-pressed',String(!shared&&!inside));
+  $('cross').setAttribute('aria-pressed',String(mode==='cross'));
+  $('unicode').textContent=t('한글 이름 비교','Korean names');
+  $('unicode').setAttribute('aria-pressed',String(mode==='unicode'));
   $('inside').textContent=t('한 ZIP 안의 중복','Inside one ZIP');
   $('inside').setAttribute('aria-pressed',String(inside));
   $('policy').hidden=true;
@@ -34,6 +37,7 @@
    $('explain').textContent='';return;
   }
   if(inside){renderInside();return}
+  if(mode==='unicode'){renderUnicode();return}
   const names=['1-001',shared?'1-002':'2-001'].map(n=>'takeout-20260101T000000Z-'+n+'.zip');
   const report=SourceMapAudit.compare(groups.slice(0,2),names),row=report.rows[0];
   if(report.rows.length!==1||!['split','hold'].includes(row.status))throw Error('Invalid fixture');
@@ -54,6 +58,29 @@
   $('outcome').classList.toggle('match',linked);
   $('status').textContent=linked?t('같은 묶음에서 후보를 찾았어요','Possible match in the same series'):t('이름은 같아도 연결은 보류하세요','Same name, different series. Check first.');
   $('explain').textContent=linked?t('묶음 1의 001에 사진이, 002에 JSON이 있어요. 폴더와 이름이 맞아도 날짜를 적용하기 전에 원본 기록과 대조하세요.', 'Series 1 has the photo in part 001 and the JSON in part 002. The names and folders match. Verify the original details before applying the date.'):t('사진은 묶음 1, JSON은 묶음 2에 있어요. 경로가 겹치지 않아도 다른 사진의 날짜가 붙을 수 있어요. 묶음 1의 다른 파트도 확인하세요.', 'The photo is in series 1 and the JSON is in series 2. Even with no repeated paths, you could apply another photo’s date. Look for the JSON in the other parts of series 1.');
+ }
+ function renderUnicode(){
+  const report=SourceMapAudit.compare([groups[3]],['takeout-20261225T010203Z-1-001.zip']);
+  if(report.variantPaths.length!==2||report.repeated.json.length)throw Error('Invalid Unicode fixture');
+  $('display').hidden=false;$('controls').hidden=false;
+  $('label').textContent=t('Google 포토 · 가상 ZIP 1개','Google Photos · 1 sample ZIP');
+  $('title').textContent=document.title=t('두 개의 ‘바다’, 둘 다 남을까요?', 'Will both copies of 바다 survive?');
+  $('intro').textContent=t('같은 한글도 완성된 글자나 자음과 모음의 조합으로 저장할 수 있어요. 두 파일에서 ‘바다’를 어떻게 기록했는지 비교해 보세요.', 'These two filenames look alike. One stores Korean syllables, the other stores the letters that make up those syllables.');
+  for(const [i,path] of report.variantPaths.entries()){
+   const loc=report.locations.get(path)[0],slash=path.lastIndexOf('/');
+   const name=path.slice(slash+1),composed=name===name.normalize('NFC');
+   $('type'+i).textContent='ZIP '+loc.part+' · #'+loc.position;
+   $('series'+i).textContent=composed?'NFC':'NFD';
+   $('dir'+i).textContent=path.slice(0,slash+1);
+   $('name'+i).textContent=name;
+   $('zip'+i).textContent=Array.from(name.split('.')[0]).join(' + ');
+  }
+  $('stats').textContent=t('반복 경로 0개','Repeated paths: 0');
+  $('legend').textContent=t('표기 충돌 가능 경로 2개','2 paths could collide');
+  $('outcome').classList.remove('match');
+  $('status').textContent=t('압축을 풀면 한 파일만 남을 수 있어요','Extraction may leave just one file');
+  $('explain').textContent=t('저장 장치에 따라 두 이름을 같은 경로로 처리해요. 원본 ZIP을 보관하고 일괄 해제를 멈추세요. 앱에서 ZIP 번호와 목록 순번 #1, #2로 구분할 수 있어요.', 'Some drives treat both names as one path. Pause bulk extraction and keep the original ZIP. Use the ZIP number and entry numbers #1 and #2 in the app to tell them apart.');
+  $('usage').textContent=t('앱 ZIP만 풀고 index.html → ZIP 검사 → 한글 이름 비교를 눌러 보세요. 내 사진 없이 시험할 수 있어요.', 'Extract only the app ZIP and open index.html → Check ZIPs → Try Korean names. No personal files needed.');
  }
  function renderInside(){
   const report=SourceMapAudit.compare([groups[2]],['takeout-20260101T000000Z-001.zip']);
@@ -85,12 +112,10 @@
   const n=copies[kept].position;
   $('saved').textContent=t('압축을 푼 폴더에는 #'+n+'만 남아요. 원본 ZIP에는 둘 다 있어요. 이 예시는 unzip 동작을 보여 주며 실제 파일을 풀지 않아요.', 'Only #'+n+' reaches the final folder. Both remain in the original ZIP. This simulates unzip without extracting files.');
  }
- $('inside').onclick=()=>{inside=true;shared=false;last=false;render()};
+ for(const id of ['cross','same','inside','unicode'])$(id).onclick=()=>{mode=id;last=false;render()};
  $('first').onclick=()=>{last=false;render()};
  $('last').onclick=()=>{last=true;render()};
  $('language').onclick=()=>{ko=!ko;render()};
- $('cross').onclick=()=>{inside=false;shared=false;render()};
- $('same').onclick=()=>{inside=false;shared=true;render()};
  render();
  (async()=>{
   try{

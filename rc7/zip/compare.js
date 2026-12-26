@@ -2,7 +2,9 @@
 (function () {
   'use strict';
   const audit = typeof module === 'object' ? require('../audit.js') : window.PairAudit;
-  const fold = name => name.normalize('NFC').toLowerCase().normalize('NFC');
+  // Lowercasing alone keeps final sigma distinct on some names. Treat both
+  // Greek sigma forms as possible collisions, never as exact matches.
+  const fold = name => name.normalize('NFC').toLowerCase().replace(/ς/g,'σ').normalize('NFC');
   function parse(name) {
     const match = /^takeout-(\d{8}T\d{6}Z)-(?:([0-9]{1,6})-)?([0-9]{1,6})\.zip$/i.exec(name);
     if (!match || !Number(match[3]) || Number(match[2]) === 0) return null;
@@ -65,6 +67,21 @@
       yield {stage:'indexing',done:i+1,total:groups.length};
     }
     first.clear();
+    // Some target volumes treat case and NFC variants as the same path.
+    // Preserve exact names and exact-repeat counts even for orphan JSON.
+    const variantPaths=[];
+    for(const group of variants.values()){
+      const byPart=new Map(), collisions=new Set();
+      for(const path of group){
+        if(!audit.isMedia(path)&&!/[.]json$/i.test(path))continue;
+        for(const {part} of locations.get(path)){
+          if(!byPart.has(part))byPart.set(part,path);
+          const other=byPart.get(part);
+          if(other!==path){collisions.add(other);collisions.add(path);}
+        }
+      }
+      for(const path of collisions)variantPaths.push(path);
+    }
     for(const [path,copies] of locations){
       if(copies.length<2)continue;
       if(audit.isMedia(path))repeated.media.push(path);
@@ -121,7 +138,7 @@
     }
     const order={hold:0,split:1,unmatched:2,local:3};
     rows.sort((a,b)=>order[a.status]-order[b.status] || (a.path<b.path?-1:a.path>b.path?1:0));
-    return {rows,counts,locations,plan,repeated,within,visited};
+    return {rows,counts,locations,plan,repeated,within,variantPaths,visited};
   }
   function compare(groups,names) {
     const work=steps(groups,names);
@@ -132,10 +149,11 @@
   // Extraction applies to whole ZIPs. A filtered row must never tell the user
   // to unpack a selection that has an internal collision elsewhere.
   function copyWarning(report,paths,fallback){
-    if(!report.within.size)return fallback;
-    return paths.some(path=>report.within.has(path))?'inside':'mixed';
+    if(paths.some(path=>report.within.has(path)))return 'inside';
+    if(report.within.size)return 'mixed';
+    return report.variantPaths.length?'variantRisk':fallback;
   }
-  const api={copyWarning,grouping:names=>selection(names).state,selection,compare,steps};
+  const api={fold,copyWarning,grouping:names=>selection(names).state,selection,compare,steps};
   if(typeof module==='object')module.exports=api;
   else window.SourceMapAudit=api;
 })();
