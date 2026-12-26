@@ -6,6 +6,8 @@
 
 [PC용 사전판 앱 받기 · rc.7](https://github.com/goddaehee/takeout-pair-audit/releases/download/v0.3.0-rc.7/takeout-pair-audit-v0.3.0-rc.7.zip) · [가상 폴더로 웹 체험하기](https://goddaehee.github.io/takeout-pair-audit/parts.html?lang=ko)
 
+[한글 이름 비교](https://goddaehee.github.io/takeout-pair-audit/zip.html?lang=ko#unicode)에서는 똑같이 보이는 바다.jpg.json 두 개가 저장 장치에 따라 한 경로로 합쳐질 수 있어요. 앱에서 **ZIP 검사 → 한글 이름 비교**를 누르고 ZIP 안의 #1과 #2를 확인하세요. 경고가 없어도 원본 ZIP을 보관하세요.
+
 [가상 ZIP 체험](https://goddaehee.github.io/takeout-pair-audit/zip.html?lang=ko)에서 **한 ZIP 안의 중복**을 고르고 **기존 파일 유지**와 **덮어쓰기**를 바꿔 보세요. 폴더에 남는 JSON은 달라져도 원본 ZIP에는 두 사본이 모두 있어요. 내 ZIP을 검사할 때는 Takeout 다운로드 목록에서 마지막 번호를 대조하세요. 중간에 빈 번호가 없어도 마지막 파일이 빠졌을 수 있어요.
 
 한 ZIP 안에 같은 경로가 두 번 보이면 일괄 압축 해제를 멈추세요. ZIP별로 폴더를 나눠도 사본이 덮어써질 수 있어요.
