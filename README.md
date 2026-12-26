@@ -8,6 +8,8 @@ For example, a tool that removes `-edited` from a whole path might use `Trip/IMG
 
 ## Before extracting Takeout ZIPs · v0.3.0-rc.7
 
+Open **Check ZIPs → Try Korean names**. The two entries look like 바다.jpg.json, but one uses composed characters (NFC) and the other decomposed characters (NFD). Some drives treat them as one path. Keep the original ZIP even if there are no warnings.
+
 **Pause bulk extraction if a path repeats inside one ZIP.** Even a separate folder per ZIP can lose a copy. Keep the original archives and check the ZIP number and # entry number for each copy.
 
 Extract the app package, open **index.html → Check ZIPs → Same name, wrong series** and check a case where the paths never repeat. For your own export, select all its ZIPs together without extracting them. This mode reads the archive listings and footer ranges locally, including recorded sizes and CRC32. It cannot confirm the contents, the final part number or the right capture date. Keep the originals. [Limits and examples](zip/README.md)

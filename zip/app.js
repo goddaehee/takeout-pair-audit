@@ -1,5 +1,9 @@
 'use strict';
 const copy={
+ spellingDemo:['한글 이름 비교','Try Korean names'],
+ storageNote:['경고가 없어도 저장 장치마다 이름 처리 방식이 다를 수 있어요. 원본 ZIP을 보관하세요.','Even without a warning, name handling can vary by drive. Keep your original ZIPs.'],
+ variantPaths:['표기 충돌 가능 경로','Possible spelling collisions'],
+ variantRisk:['한 ZIP 안의 이름이 대소문자나 유니코드 표기만 달라 저장 장치에 따라 겹칠 수 있어요. 일괄 해제를 멈추고 원본 ZIP과 #순번을 확인하세요.','Some names in one ZIP differ only by case or Unicode form. They may collide on the destination drive. Pause bulk extraction, keep the original ZIP and compare entry numbers.'],
  folder:['폴더 검사','Folder checks'],mismatch:['이름만 같은 예시','Same name, wrong series'],
  noRepeats:['반복 경로가 없어도 사진과 JSON의 묶음이 다를 수 있어요.','A photo and its JSON can be in different series even without repeated paths.'],
  kicker:['오프라인 실험판  /  Google 포토','OFFLINE PREVIEW  /  Google Photos'],
@@ -78,9 +82,13 @@ function listNames(){
  }));
  $('names').hidden=false;$('reset').hidden=false;
 }
+function showResults(){
+ if(!report.rows.length&&report.variantPaths.length)filter='variantPaths';
+ render();
+}
 function finish(groups,sample=false){
  report=SourceMapAudit.compare(groups,names);
- files=[];progress='';message(sample?'sample':'');render();
+ files=[];progress='';message(sample?'sample':'');showResults();
 }
 async function read(){
  const token=run, groups=[];let total=0,characters=0;
@@ -100,7 +108,7 @@ async function read(){
   while(token===run){
    const step=work.next();
    if(step.done){
-    report=step.value;files=[];progress='';message('');render();return;
+    report=step.value;files=[];progress='';message('');showResults();return;
    }
    if(performance.now()-last>=40){
     const {stage,done,total}=step.value;
@@ -153,19 +161,22 @@ function render(){
  const n=report.rows.length,c=report.counts;
  coverage();
  $('totals').textContent=en?names.length+(names.length===1?' ZIP · ':' ZIPs · ')+n+(n===1?' media path':' media paths'):'ZIP '+names.length+'개 · 사진·영상 경로 '+n+'개';
- const internal=report.within.size>0;
- $('alert').textContent=tr(internal?'inside':c.hold?'guide':c.split+c.local?'guide2':'none');
+ const internal=report.within.size>0, v=report.variantPaths.length;
+ $('alert').textContent=tr(internal?'inside':v?'variantRisk':c.hold?'guide':c.split+c.local?'guide2':'none');
  const repeats=$('repeats'), m=report.repeated.media.length,j=report.repeated.json.length;
- repeats.hidden=!(m||j||c.hold);
+ repeats.hidden=!(m||j||v||c.hold);
  repeats.replaceChildren(el('strong',tr('collisions')));
- for(const [key,count] of [['mediaRepeat',m],['jsonRepeat',j]]){
+ const choices=[['mediaRepeat',m],['jsonRepeat',j]];
+ if(v)choices.push(['variantPaths',v]);
+ for(const [key,count] of choices){
    const button=el('button',tr(key)+' '+count.toLocaleString('en-US'));
    button.dataset.filter=key;button.disabled=!count;
    button.setAttribute('aria-pressed',String(key===filter));
    button.onclick=()=>{filter=filter===key?'all':key;limit=18;render();repeats.querySelector('[data-filter='+key+']').focus();};
    repeats.append(button);
  }
- repeats.append(el('small',tr(m||j?'orphan':'noRepeats')));
+ if(m||j||!v)repeats.append(el('small',tr(m||j?'orphan':'noRepeats')));
+ if(v&&internal)repeats.append(el('small',tr('variantRisk')));
  $('filters').replaceChildren(...['all','hold','split','local','unmatched'].map(key=>{
   const b=el('button',tr(key)+' '+(key==='all'?n:c[key]));b.dataset.filter=key;
   b.setAttribute('aria-pressed',String(key===filter));
@@ -174,13 +185,13 @@ function render(){
  }));
  rows();
 }
-function entry(path,label){
+function entry(path,label,showPosition=false){
  const item=el('div','','entry'),group=el('div',''),source=el('div','','source');
  group.append(el('code',path));
  const loc=report.locations.get(path);
  const checks=new Map();
  for(const p of loc){
-  const repeated=loc.length>1;
+  const repeated=showPosition||loc.length>1;
   const checksum=repeated && p.crc32 ? ' · CRC32 '+p.crc32 : '';
   const archive=report.plan.files[p.part-1];
   const origin=archive ? ((archive.series||report.plan.seriesCount>1?seriesName(archive.series)+' · ':'')+(en?'Part ':'파트 ')+padded(archive.part)+' · ') : '';
@@ -195,15 +206,21 @@ function entry(path,label){
 }
 function rows(){
  if(!report)return;
- const term=$('query').value.normalize('NFC').toLowerCase();
- const match=p=>p.normalize('NFC').toLowerCase().includes(term);
- const repeated=filter==='mediaRepeat'?report.repeated.media:filter==='jsonRepeat'?report.repeated.json:null;
+ const term=SourceMapAudit.fold($('query').value);
+ const match=p=>SourceMapAudit.fold(p).includes(term);
+ const variants=filter==='variantPaths';
+ const repeated=variants?report.variantPaths:filter==='mediaRepeat'?report.repeated.media:filter==='jsonRepeat'?report.repeated.json:null;
  const visible=repeated ? (term?repeated.filter(match):repeated) : report.rows.filter(row=>(filter==='all'||row.status===filter)&&(!term||match(row.path)||row.targets.some(match)||row.related.some(match)));
  const list=$('list');list.replaceChildren();
  for(const row of visible.slice(0,limit)){
   const a=el('article','','item');
   if(repeated){
-   a.append(el('span',tr(filter),'tag hold'),el('div',tr(copyWarning([row],'samePath')),'reason'),entry(row,filter==='mediaRepeat'?'media':'JSON'));
+   const reason=variants?'spelling':copyWarning([row],'samePath');
+   const label=window.PairAudit.isMedia(row)?'media':'JSON';
+   const form=variants&&row.normalize('NFC')!==row.normalize('NFD')?
+     (row.normalize('NFC')===row?'NFC':row.normalize('NFD')===row?'NFD':''):'';
+   const detail=variants&&form?tr(reason)+' · '+form:tr(reason);
+   a.append(el('span',tr(filter),'tag hold'),el('div',detail,'reason'),entry(row,label,variants));
    list.append(a);continue;
   }
   a.append(el('span',tr(row.status),'tag '+row.status));
@@ -233,6 +250,12 @@ $('mismatch').onclick=()=>{
  const path='Takeout/Google Photos/Trip/Blue.jpg';
  finish([[{path,size:91425}],[{path:path+'.json',size:67}]],true);
 };
+$('spellingDemo').onclick=()=>{
+ reset();names=['takeout-20261225T010203Z-1-001.zip'];listNames();
+ const path='Takeout/Google Photos/Trip/바다.jpg.json';
+ finish([[{path,size:13,crc32:'e03415ef'},
+          {path:path.normalize('NFD'),size:13,crc32:'cb19462c'}]],true);
+};
 $('seriesDemo').onclick=()=>{
  reset();names=['1-001','1-003','2-001'].map(n=>'takeout-20260101T000000Z-'+n+'.zip');listNames();
  const e=(file,size)=>({path:'Takeout/Google Photos/Trip/'+file,size});
@@ -250,4 +273,4 @@ $('go').onclick=()=>{if($('sure').checked&&!$('verify').hidden)read();};
 $('query').oninput=()=>{limit=18;rows();};
 $('more').onclick=()=>{limit+=18;rows();};
 reset();translate();
-for(const key of ['choose','mismatch','demo','seriesDemo','files'])$(key).disabled=false;
+for(const key of ['choose','mismatch','demo','seriesDemo','spellingDemo','files'])$(key).disabled=false;

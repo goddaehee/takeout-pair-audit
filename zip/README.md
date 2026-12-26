@@ -36,3 +36,9 @@ Select standalone ZIPs from one Google Photos export at a time. Names suggest ca
 - 최대 100 ZIP · 600,000 files total · 60 million UTF-16 path units total · 64 MiB listing and 500,000 entries including folders per ZIP.
 - ASCII or flagged UTF-8 names. Standard ZIP and some ZIP64 layouts. No multi-volume archives.
 - MIT · Copyright 2026 goddaehee. Synthetic files in examples contain no personal photos.
+
+### 표기 충돌 가능 경로 / Possible spelling collisions
+
+한 ZIP 안에서 이름의 대소문자, 그리스어 시그마(ς·σ) 또는 유니코드 정규화 형식만 다른 사진·영상·JSON 경로를 따로 표시합니다. 예를 들어 같은 한글 이름도 NFC와 NFD 두 형태로 저장될 수 있습니다. 화면에서 같아 보이면 ZIP 번호와 #순번으로 사본을 구별하세요. 저장 장치나 압축 도구에 따라 두 경로가 같은 파일로 취급될 수 있습니다. 원본을 보관하고 일괄 압축 해제를 멈추세요. 겹친 JSON의 기존 수치는 철자까지 같은 경로에 한정됩니다.
+
+The spelling filter lists media and JSON paths that differ inside one ZIP but match after NFC normalization, lowercasing, treating ς and σ alike, and NFC normalization again. It includes JSON without matching media. A drive or extractor may treat these names as identical. Keep the original ZIP and pause bulk extraction. Compare the ZIP and # entry numbers when names look alike. Exact-repeat totals stay separate. The comparison cannot predict every filesystem's naming rules.

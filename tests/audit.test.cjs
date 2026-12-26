@@ -142,3 +142,35 @@ test('an orphan JSON repeating in one ZIP changes advice on other repeated media
  assert.equal(zip.copyWarning(report,['Cloud.jpg'],'copies'),'mixed');
  assert.equal(zip.copyWarning(report,['x.json'],'samePath'),'inside');
 });
+test('ZIP spelling collisions include orphan sidecars but do not change exact counts',()=>{
+ const a='Trip/Sea.jpg.json',b='Trip/SEA.JPG.JSON';
+ const report=checkZip([[a,b,'cloud.jpg'],['cloud.jpg']]);
+ assert.deepEqual(report.variantPaths,[a,b]);
+ assert.deepEqual(report.repeated.json,[]);
+ assert.equal(report.within.size,0);
+ assert.equal(zip.copyWarning(report,['cloud.jpg'],'copies'),'variantRisk');
+});
+test('ZIP composed and decomposed Korean names keep separate original positions',()=>{
+ const a='바다.jpg.json',b=a.normalize('NFD');
+ const report=checkZip([[a,b,a]],['1-001']);
+ assert.deepEqual(report.variantPaths,[a,b]);
+ assert.deepEqual(report.locations.get(a).map(e=>e.position),[1,3]);
+ assert.deepEqual(report.locations.get(b).map(e=>e.position),[2]);
+ assert.equal(zip.copyWarning(report,[a],'copies'),'inside');
+});
+test('ZIP spelling warning is limited to variants within the same archive',()=>{
+ for(const pair of [[['a.json'],['A.json']],[['b/a.json','c/A.json'],[]],[['a.json','a.json'],['A.json']],[['a.txt','A.txt'],[]]]){
+  assert.deepEqual(checkZip(pair).variantPaths,[]);
+ }
+ const paths=['TRIP/SEA.JPG','Trip/sea.jpg'];
+ assert.deepEqual(checkZip([[],paths]).variantPaths,paths);
+});
+
+test('Greek final sigma can collide on disk without becoming an exact pair',()=>{
+ const paths=['ος.json','οσ.json'];
+ const result=checkZip([paths],['1-001']);
+ assert.deepEqual(result.variantPaths,paths);
+ assert.equal(result.repeated.json.length,0);
+ assert.equal(zip.fold('ΟΣ.json'),zip.fold(paths[1]));
+ assert.deepEqual(checkZip([[paths[0]],[paths[1]]]).variantPaths,[]);
+});
